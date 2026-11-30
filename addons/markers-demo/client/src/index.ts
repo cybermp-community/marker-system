@@ -124,15 +124,24 @@ function spawn(
   base: { x: number; y: number; z: number },
 ): void {
   // Ladder first: each step is a separate tick, so a crash names the step.
-  const debug = (bridge as unknown as { DebugStep?: (step: number) => string }).DebugStep;
-  for (let step = 0; step < 10; step++) {
+  // 0-9 exercise the REDscript side, 10-12 the JS marshalling.
+  type BridgeDebug = {
+    DebugStep?: (step: number) => string;
+    JsProbeBool?: (value: boolean) => boolean;
+    JsProbeFloat?: (value: number) => number;
+    JsProbeMany?: (...values: number[]) => number;
+  };
+  const debug = bridge as unknown as BridgeDebug;
+  const ladder: (() => string)[] = [
+    ...Array.from({ length: 10 }, (_, step) => () => debug.DebugStep?.(step) ?? 'no-debugstep'),
+    () => `10-bool:${String(debug.JsProbeBool?.(true))}`,
+    () => `11-float:${String(debug.JsProbeFloat?.(1.5))}`,
+    () => `12-many:${String(debug.JsProbeMany?.(...(Array.from({ length: 17 }, () => 1) as number[])))}`,
+  ];
+  for (const [step, run] of ladder.entries()) {
     setTimeout(() => {
-      if (typeof debug !== 'function') {
-        console.log('[markers-demo] DebugStep is unavailable');
-        return;
-      }
       try {
-        console.log(`[markers-demo] ladder ${step}:`, debug(step));
+        console.log(`[markers-demo] ladder ${step}:`, run());
       } catch (error) {
         console.log(`[markers-demo] ladder ${step} threw:`, String(error));
       }

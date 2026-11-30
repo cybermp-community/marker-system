@@ -90,6 +90,20 @@ public class MarkersBridge extends IScriptable {
     return "unknown-step";
   }
 
+
+  /** Bridge marshalling probes: which argument shapes survive the JS call. */
+  public static func JsProbeBool(value: Bool) -> Bool {
+    return value;
+  }
+
+  public static func JsProbeFloat(value: Float) -> Float {
+    return value;
+  }
+
+  public static func JsProbeMany(a: Float, b: Float, c: Float, d: Float, e: Float, f: Float, g: Float, h: Float, i: Float, j: Float, k: Float, l: Float, m: Float, n: Float, o: Float, p: Float, q: Float) -> Float {
+    return a + q;
+  }
+
   public static func Clear() -> Void {
     let system = MarkersSystem.Get();
     if !IsDefined(system) {
