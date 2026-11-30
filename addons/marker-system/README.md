@@ -23,21 +23,23 @@ resource with `use_game_natives = true` calls it without importing anything:
 ```ts
 const bridge = mp.game.MarkersBridge;
 bridge?.Upsert(
-  'cap-1',                       // id
-  'Capture point',               // title
-  'Hold the zone',               // description (empty = no tooltip)
+  'cap-1', // id
+  'Capture point', // title
+  'Hold the zone', // description (empty = no tooltip)
   'MappinIcons.GenericDeviceMappin', // texture part from mappin_icons.inkatlas
-  x, y, z,                       // world position
-  0xffff0000,                    // colour, (a<<24)|(r<<16)|(g<<8)|b; 0 = unset
-  1.5,                           // scale
-  0,                             // rotation, radians
-  100,                           // distance, metres (3D only)
-  -1,                            // zoomMin, -1 = unbounded
-  -1,                            // zoomMax
-  7,                             // surfaces: world=1, map=2, minimap=4
-  2,                             // keyCount
-  2000,                          // durationMs
-  true,                          // loop
+  x,
+  y,
+  z, // world position
+  0xffff0000, // colour, (a<<24)|(r<<16)|(g<<8)|b; 0 = unset
+  1.5, // scale
+  0, // rotation, radians
+  100, // distance, metres (3D only)
+  -1, // zoomMin, -1 = unbounded
+  -1, // zoomMax
+  7, // surfaces: world=1, map=2, minimap=4
+  2, // keyCount
+  2000, // durationMs
+  true, // loop
 );
 bridge?.SetKey('cap-1', 0, 0, 0xffff0000, 1, 0, 0);
 bridge?.SetKey('cap-1', 1, 1, 0xff00ff00, 2, 0, 3);
