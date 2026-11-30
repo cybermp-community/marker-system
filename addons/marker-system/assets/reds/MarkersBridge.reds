@@ -75,6 +75,18 @@ public class MarkersBridge extends IScriptable {
       };
       return "3-register-failed";
     };
+    if step >= 4 && step <= 8 {
+      if system.DebugRegisterVariant(step) {
+        return ToString(step) + "-variant-ok";
+      };
+      return ToString(step) + "-variant-failed";
+    };
+    if step == 9 {
+      if system.DebugFullUpsert() {
+        return "9-full-upsert-ok";
+      };
+      return "9-full-upsert-failed";
+    };
     return "unknown-step";
   }
 

@@ -125,7 +125,7 @@ function spawn(
 ): void {
   // Ladder first: each step is a separate tick, so a crash names the step.
   const debug = (bridge as unknown as { DebugStep?: (step: number) => string }).DebugStep;
-  for (let step = 0; step < 4; step++) {
+  for (let step = 0; step < 10; step++) {
     setTimeout(() => {
       if (typeof debug !== 'function') {
         console.log('[markers-demo] DebugStep is unavailable');
@@ -136,7 +136,7 @@ function spawn(
       } catch (error) {
         console.log(`[markers-demo] ladder ${step} threw:`, String(error));
       }
-    }, 1000 * step);
+    }, 1200 * step);
   }
 
   for (const [offset, marker] of markers.entries()) {
@@ -146,7 +146,7 @@ function spawn(
       } catch (error) {
         console.log(`[markers-demo] ${marker.id} threw:`, String(error));
       }
-    }, 6000 + 1500 * offset);
+    }, 15000 + 1500 * offset);
   }
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
 }

@@ -206,6 +206,60 @@ public class MarkersSystem extends ScriptableSystem {
     return true;
   }
 
+
+  /** Registers one marker with progressively more of the vanilla fields set. */
+  public func DebugRegisterVariant(variant: Int32) -> Bool {
+    if !this.EnsureMappinSystem() {
+      return false;
+    };
+    let player = GetPlayer(this.GetGameInstance());
+    if !IsDefined(player) {
+      return false;
+    };
+    let data: ref<MarkersMappinData> = new MarkersMappinData();
+    data.id = "debug-" + ToString(variant);
+    data.icon = n"MappinIcons.GenericDeviceMappin";
+    data.color = 4294901760u;
+    data.scale = 1.0;
+    data.distance = 100.0;
+    data.zoomMin = -1;
+    data.zoomMax = -1;
+    data.surfaceMask = 7;
+    data.visible = true;
+    if variant >= 5 {
+      data.m_showOnMiniMap = true;
+    };
+    if variant >= 6 {
+      data.m_isQuest = true;
+    };
+    if variant >= 7 {
+      data.m_textureID = t"MappinIcons.GenericDeviceMappin";
+    };
+    if variant >= 8 {
+      data.m_range = 100.0;
+      data.m_gameplayRole = EGameplayRole.FastTravel;
+    };
+    let info: MappinData;
+    info.mappinType = t"Mappins.MarkersMappin7";
+    info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
+    info.active = true;
+    info.debugCaption = "debug-" + ToString(variant);
+    info.scriptData = data;
+    this.m_mappinSystem.RegisterMappin(info, player.GetWorldPosition());
+    return true;
+  }
+
+  /** The real path: exactly what the bridge calls, with fixed arguments. */
+  public func DebugFullUpsert() -> Bool {
+    let player = GetPlayer(this.GetGameInstance());
+    if !IsDefined(player) {
+      return false;
+    };
+    let position: Vector4 = player.GetWorldPosition();
+    return this.UpsertMarker("debug-full", "Debug", "", "MappinIcons.GenericDeviceMappin", position, 4294901760u, 1.0, 0.0, 100.0, -1, -1, 7, 0.0, true);
+  }
+
+
   public func SetZoomLevel(level: Int32) -> Void {
     this.zoomLevel = level;
     this.hasZoom = true;
