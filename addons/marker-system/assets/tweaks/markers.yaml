@@ -4,7 +4,7 @@ Mappins.MarkersVariant:
 
 WorldMap.MarkersFilter:
   $type: gamedataWorldMapFilter_Record
-  enumName: MarkersFilter
+  enumName: CustomFilter
 
 WorldMap.MarkersFilterGroup:
   $type: gamedataMappinUIFilterGroup_Record
