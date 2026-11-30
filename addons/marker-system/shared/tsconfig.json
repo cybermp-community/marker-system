@@ -1,6 +1,7 @@
 {
   "extends": "@cybermp-community/resource-builder/tsconfig.base.json",
-  "include": [
-    "src/**/*.ts"
-  ]
+  "compilerOptions": {
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/**/*.ts"]
 }
