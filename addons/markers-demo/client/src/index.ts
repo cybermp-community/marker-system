@@ -123,6 +123,22 @@ function spawn(
   bridge: NonNullable<typeof mp.game.MarkersBridge>,
   base: { x: number; y: number; z: number },
 ): void {
+  // Ladder first: each step is a separate tick, so a crash names the step.
+  const debug = (bridge as unknown as { DebugStep?: (step: number) => string }).DebugStep;
+  for (let step = 0; step < 4; step++) {
+    setTimeout(() => {
+      if (typeof debug !== 'function') {
+        console.log('[markers-demo] DebugStep is unavailable');
+        return;
+      }
+      try {
+        console.log(`[markers-demo] ladder ${step}:`, debug(step));
+      } catch (error) {
+        console.log(`[markers-demo] ladder ${step} threw:`, String(error));
+      }
+    }, 1000 * step);
+  }
+
   for (const [offset, marker] of markers.entries()) {
     setTimeout(() => {
       try {
@@ -130,7 +146,7 @@ function spawn(
       } catch (error) {
         console.log(`[markers-demo] ${marker.id} threw:`, String(error));
       }
-    }, 1500 * offset);
+    }, 6000 + 1500 * offset);
   }
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
 }

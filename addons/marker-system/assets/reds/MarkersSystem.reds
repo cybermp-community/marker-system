@@ -157,6 +157,55 @@ public class MarkersSystem extends ScriptableSystem {
     ArrayClear(this.m_records);
   }
 
+
+  public func DebugCreate() -> Bool {
+    let data: ref<MarkersMappinData> = new MarkersMappinData();
+    data.id = "debug";
+    data.title = "debug";
+    data.description = "";
+    data.icon = n"MappinIcons.GenericDeviceMappin";
+    data.color = 4294901760u;
+    data.scale = 1.0;
+    data.rotation = 0.0;
+    data.distance = 100.0;
+    data.zoomMin = -1;
+    data.zoomMax = -1;
+    data.surfaceMask = 7;
+    data.visible = true;
+    data.durationMs = 0.0;
+    data.loop = true;
+    data.startedAt = MarkersSystem.NowSeconds();
+    return IsDefined(data);
+  }
+
+  public func DebugRegister() -> Bool {
+    if !this.EnsureMappinSystem() {
+      return false;
+    };
+    let player = GetPlayer(this.GetGameInstance());
+    if !IsDefined(player) {
+      return false;
+    };
+    let data: ref<MarkersMappinData> = new MarkersMappinData();
+    data.id = "debug";
+    data.icon = n"MappinIcons.GenericDeviceMappin";
+    data.color = 4294901760u;
+    data.scale = 1.0;
+    data.distance = 100.0;
+    data.zoomMin = -1;
+    data.zoomMax = -1;
+    data.surfaceMask = 7;
+    data.visible = true;
+    let info: MappinData;
+    info.mappinType = t"Mappins.MarkersMappin7";
+    info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
+    info.active = true;
+    info.debugCaption = "debug";
+    info.scriptData = data;
+    this.m_mappinSystem.RegisterMappin(info, player.GetWorldPosition());
+    return true;
+  }
+
   public func SetZoomLevel(level: Int32) -> Void {
     this.zoomLevel = level;
     this.hasZoom = true;

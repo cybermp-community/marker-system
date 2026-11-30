@@ -44,6 +44,40 @@ public class MarkersBridge extends IScriptable {
     system.SetVisible(id, visible);
   }
 
+
+  /** Debug ladder for the in-game bisect: each step returns a short status. */
+  public static func DebugStep(step: Int32) -> String {
+    let system = MarkersSystem.Get();
+    if step == 0 {
+      if IsDefined(system) {
+        return "0-system-ok";
+      };
+      return "0-system-missing";
+    };
+    if !IsDefined(system) {
+      return "system-missing";
+    };
+    if step == 1 {
+      if system.EnsureMappinSystem() {
+        return "1-mappin-system-ok";
+      };
+      return "1-mappin-system-missing";
+    };
+    if step == 2 {
+      if system.DebugCreate() {
+        return "2-data-ok";
+      };
+      return "2-data-failed";
+    };
+    if step == 3 {
+      if system.DebugRegister() {
+        return "3-register-ok";
+      };
+      return "3-register-failed";
+    };
+    return "unknown-step";
+  }
+
   public static func Clear() -> Void {
     let system = MarkersSystem.Get();
     if !IsDefined(system) {
