@@ -1,3 +1,26 @@
+/**
+ * Test driver for the markers addon. It does not import `markers`: every call
+ * goes through `mp.game.MarkersBridge`, which is the public contract.
+ *
+ * The points are the Heywood capture points from the old gamemode config, so
+ * the world map is inspected at a place that is actually on the map.
+ */
+const POINT_1 = { x: -1907.05, y: -986.437, z: 8.6 };
+
+const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
+  { id: 'pt-glen-1', ...POINT_1 },
+  { id: 'pt-glen-2', x: -1793.944, y: -1283.508, z: 22.9 },
+  { id: 'pt-glen-3', x: -1503.666, y: -1090.189, z: 9.4 },
+  { id: 'pt-glen-4', x: -1720.856, y: -364.657, z: -10.9 },
+  { id: 'pt-vista', x: -894.576, y: -338.96, z: 16.0 },
+];
+
+const POINT_COLORS = [0xff00ffff, 0xffff0000, 0xff00ff00, 0xff0000ff, 0xffff8000];
+
+// Teleport to the first capture point after the markers are in, so the 3D and
+// minimap surfaces can be checked where the map is inspected.
+const ENABLE_SPAWN = true;
+
 const ICON = 'MappinIcons.GenericDeviceMappin';
 const SURFACE_MASK = 7;
 
@@ -13,6 +36,9 @@ interface DemoMarker {
   id: string;
   title: string;
   description?: string;
+  x: number;
+  y: number;
+  z: number;
   color: number;
   scale?: number;
   distance?: number;
@@ -23,10 +49,23 @@ interface DemoMarker {
 }
 
 const markers: DemoMarker[] = [
-  { id: 'demo-static', title: 'Static', color: 0xff00ffff, scale: 1.5, keys: [], durationMs: 0 },
+  ...POINT_COORDS.map((point, index) => ({
+    id: point.id,
+    title: `Point ${index + 1}`,
+    description: index === 0 ? 'First capture point' : undefined,
+    x: point.x,
+    y: point.y,
+    z: point.z,
+    color: POINT_COLORS[index] ?? 0xffffffff,
+    keys: [],
+    durationMs: 0,
+  })),
   {
-    id: 'demo-pulse',
+    id: 'fx-pulse',
     title: 'Pulse',
+    x: POINT_1.x + 3,
+    y: POINT_1.y,
+    z: POINT_1.z,
     color: 0xffff0000,
     keys: [
       { at: 0, scale: 1 },
@@ -36,8 +75,11 @@ const markers: DemoMarker[] = [
     durationMs: 1200,
   },
   {
-    id: 'demo-spin',
+    id: 'fx-spin',
     title: 'Spin',
+    x: POINT_1.x + 6,
+    y: POINT_1.y,
+    z: POINT_1.z,
     color: 0xff00ff00,
     keys: [
       { at: 0, rotation: 0 },
@@ -46,8 +88,11 @@ const markers: DemoMarker[] = [
     durationMs: 4000,
   },
   {
-    id: 'demo-blink',
+    id: 'fx-blink',
     title: 'Blink',
+    x: POINT_1.x + 9,
+    y: POINT_1.y,
+    z: POINT_1.z,
     color: 0xff0000ff,
     keys: [
       { at: 0, color: 0xff0000ff },
@@ -57,17 +102,22 @@ const markers: DemoMarker[] = [
     durationMs: 2000,
   },
   {
-    id: 'demo-popup',
-    title: 'Popup marker',
-    description: 'Hovering me should show this description.',
+    id: 'fx-near',
+    title: 'Near only',
+    x: POINT_1.x + 12,
+    y: POINT_1.y,
+    z: POINT_1.z,
     color: 0xffffffff,
+    distance: 30,
     keys: [],
     durationMs: 0,
   },
-  { id: 'demo-near', title: 'Near only', color: 0xffff8000, distance: 30, keys: [], durationMs: 0 },
   {
-    id: 'demo-zoomed',
+    id: 'fx-zoomed',
     title: 'Zoom 2..4',
+    x: POINT_1.x + 15,
+    y: POINT_1.y,
+    z: POINT_1.z,
     color: 0xff8000ff,
     zoom: { min: 2, max: 4 },
     keys: [],
@@ -75,21 +125,16 @@ const markers: DemoMarker[] = [
   },
 ];
 
-function register(
-  bridge: NonNullable<typeof mp.game.MarkersBridge>,
-  marker: DemoMarker,
-  offset: number,
-  base: { x: number; y: number; z: number },
-): void {
+function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: DemoMarker): void {
   console.log(`[markers-demo] registering ${marker.id}`);
   bridge.Begin(
     marker.id,
     marker.title,
     marker.description ?? '',
     ICON,
-    base.x + 1.5 * offset,
-    base.y,
-    base.z,
+    marker.x,
+    marker.y,
+    marker.z,
     marker.color,
   );
   bridge.Style(
@@ -119,26 +164,37 @@ function register(
 }
 
 /**
- * One marker every 1.5s, each logged before it goes in: when the client dies
- * on registration, the last line in the console names the marker.
+ * Registers the markers one by one, 1.5s apart and each logged before it goes
+ * in, so a crash names the marker. The teleport runs last: the markers are
+ * already in and the console has their status before the client can die.
  */
-function spawn(
-  bridge: NonNullable<typeof mp.game.MarkersBridge>,
-  base: { x: number; y: number; z: number },
-): void {
-  for (const [offset, marker] of markers.entries()) {
-    setTimeout(
-      () => {
-        try {
-          register(bridge, marker, offset, base);
-        } catch (error) {
-          console.log(`[markers-demo] ${marker.id} threw:`, String(error));
-        }
-      },
-      15000 + 1500 * offset,
-    );
-  }
+function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
+  for (const [index, marker] of markers.entries()) {
+    setTimeout(() => {
+      try {
+        register(bridge, marker);
+      } catch (error) {
+        console.log(`[markers-demo] ${marker.id} threw:`, String(error));
+      }
+    }, 1500 * index);
+  }
+
+  if (!ENABLE_SPAWN) return;
+  const first = POINT_COORDS[0];
+  if (!first) return;
+  setTimeout(
+    () => {
+      let moved = false;
+      try {
+        moved = mp.local.spawnPlayer(POINT_1.x, POINT_1.y, POINT_1.z + 1, 0);
+      } catch (error) {
+        console.log('[markers-demo] spawnPlayer threw:', String(error));
+      }
+      console.log('[markers-demo] teleported to point 1:', moved);
+    },
+    1500 * markers.length + 3000,
+  );
 }
 
 /**
@@ -184,13 +240,7 @@ function waitForGame(then: (bridge: NonNullable<typeof mp.game.MarkersBridge>) =
 
 try {
   waitForGame((bridge) => {
-    const player = mp.game.GetPlayer();
-    if (!player) {
-      console.log('[markers-demo] player vanished before spawning markers');
-      return;
-    }
-    const position = player.GetWorldPosition();
-    spawn(bridge, { x: position.x, y: position.y, z: position.z });
+    spawn(bridge);
   });
 } catch (error) {
   console.log('[markers-demo] client failed:', String(error));
