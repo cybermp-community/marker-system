@@ -2,6 +2,24 @@ Mappins.MarkersVariant:
   $type: gamedataMappinVariant_Record
   enumName: CPO_PingGoHereVariant
 
+WorldMap.MarkersFilter:
+  $type: gamedataWorldMapFilter_Record
+  enumName: MarkersFilter
+
+WorldMap.MarkersFilterGroup:
+  $type: gamedataMappinUIFilterGroup_Record
+  filterName: Markers-FilterName
+  filterType: WorldMap.MarkersFilter
+  mappins:
+    - Mappins.MarkersVariant
+  shouldCollectMappins: False
+
+WorldMap.WorldMapCustomFiltersList.list:
+  - !append-once WorldMap.MarkersFilterGroup
+
+WorldMappinUIProfile.Markers:
+  $base: WorldMappinUIProfile.Quest
+
 Mappins.MarkersMappin1:
   $type: gamedataMappinDefinition_Record
   showInWorld: True
@@ -64,3 +82,15 @@ Mappins.MarkersMappin7:
   visibilityRange: 0
   possibleVariants:
     - Mappins.MarkersVariant
+
+WorldMap.ZoomLevelImportant.mappinFilterGroups:
+  - !append-once WorldMap.MarkersFilterGroup
+
+WorldMap.ZoomLevelAllMappins.mappinFilterGroups:
+  - !append-once WorldMap.MarkersFilterGroup
+
+WorldMap.ZoomLevelExtraMappins.mappinFilterGroups:
+  - !append-once WorldMap.MarkersFilterGroup
+
+WorldMap.ZoomLevelSubDistricts.mappinFilterGroups:
+  - !append-once WorldMap.MarkersFilterGroup
