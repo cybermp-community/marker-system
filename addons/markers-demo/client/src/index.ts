@@ -122,7 +122,6 @@ function spawn(
  * player and the bridge instead of trusting a hook.
  */
 function waitForGame(then: (bridge: NonNullable<typeof mp.game.MarkersBridge>) => void): void {
-  const game = mp.game as unknown as { GetPlayer?: () => unknown };
   const hooks = Object.keys(mp.game).filter((name) => name.startsWith('on'));
   console.log('[markers-demo] game hooks:', hooks.join(',') || '(none)');
 
@@ -133,7 +132,9 @@ function waitForGame(then: (bridge: NonNullable<typeof mp.game.MarkersBridge>) =
     let player: unknown;
     let bridge: typeof mp.game.MarkersBridge;
     try {
-      player = game.GetPlayer?.();
+      // Read `mp.game` fresh every tick: the runtime can replace the object
+      // after load, and a captured reference then stays empty.
+      player = mp.game.GetPlayer?.();
       bridge = mp.game.MarkersBridge;
     } catch (error) {
       console.log('[markers-demo] probe threw:', String(error));
