@@ -1,5 +1,6 @@
 export { parseColor, unpackColor } from './color.ts';
 export { easingValue } from './easing.ts';
+export type { MarkersBridge } from './reds.ts';
 export { FALLBACK_ICON } from './spec.ts';
 export {
   ALL_SURFACES,
