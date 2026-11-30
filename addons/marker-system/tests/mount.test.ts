@@ -5,15 +5,27 @@ import type { MarkersBridgePort } from '../client/src/client.ts';
 function fakeBridge() {
   const calls: string[] = [];
   const bridge: MarkersBridgePort = {
-    Upsert: (..._args) => {
-      calls.push('Upsert');
+    Begin: () => {
+      calls.push('Begin');
+      return true;
+    },
+    Style: () => {
+      calls.push('Style');
+      return true;
+    },
+    Flags: () => {
+      calls.push('Flags');
+      return true;
+    },
+    Commit: () => {
+      calls.push('Commit');
       return true;
     },
     SetKey: () => calls.push('SetKey'),
     Remove: (id) => calls.push(`Remove:${id}`),
     SetVisible: () => calls.push('SetVisible'),
     Clear: () => calls.push('Clear'),
-    GetVersion: () => 1,
+    GetVersion: () => 2,
   };
   return { bridge, calls };
 }

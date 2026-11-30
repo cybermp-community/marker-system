@@ -1,8 +1,12 @@
 import { type MarkerSpec, type NormalizedMarker, normalizeSpec } from 'gangwar-markers-shared';
 
-/** The REDscript bridge, as this addon calls it. Order is the public contract. */
+/**
+ * The REDscript bridge, as this addon calls it. Every method stays at eight
+ * arguments or fewer: the JS bridge crashes the client on long argument lists,
+ * so a declaration is staged as Begin -> Style -> Flags -> Commit.
+ */
 export interface MarkersBridgePort {
-  Upsert(
+  Begin(
     id: string,
     title: string,
     description: string,
@@ -11,16 +15,19 @@ export interface MarkersBridgePort {
     y: number,
     z: number,
     color: number,
+  ): boolean;
+  Style(
+    id: string,
     scale: number,
     rotation: number,
     distance: number,
     zoomMin: number,
     zoomMax: number,
     surfaceMask: number,
-    keyCount: number,
     durationMs: number,
-    loop: boolean,
   ): boolean;
+  Flags(id: string, loop: boolean, keyCount: number): boolean;
+  Commit(id: string): boolean;
   SetKey(
     id: string,
     index: number,
@@ -61,7 +68,7 @@ export function createMarkers(
   const entries = new Map<string, Entry>();
 
   function send(norm: NormalizedMarker): void {
-    port.Upsert(
+    port.Begin(
       norm.id,
       norm.title,
       norm.description,
@@ -70,16 +77,19 @@ export function createMarkers(
       norm.y,
       norm.z,
       norm.color,
+    );
+    port.Style(
+      norm.id,
       norm.scale,
       norm.rotation,
       norm.distance,
       norm.zoomMin,
       norm.zoomMax,
       norm.surfaceMask,
-      norm.keys.length,
       norm.durationMs,
-      norm.loop,
     );
+    port.Flags(norm.id, norm.loop, norm.keys.length);
+    port.Commit(norm.id);
     for (const [index, key] of norm.keys.entries()) {
       port.SetKey(norm.id, index, key.at, key.color, key.scale, key.rotation, key.easing);
     }

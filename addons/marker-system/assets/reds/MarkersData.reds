@@ -39,6 +39,8 @@ public class MarkersRecord {
   public let data: ref<MarkersMappinData>;
   public let position: Vector4;
   public let active: Bool;
+  public let registered: Bool;
+  public let registeredMask: Int32;
 }
 
 public abstract class MarkersColor {

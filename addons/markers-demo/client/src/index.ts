@@ -82,7 +82,7 @@ function register(
   base: { x: number; y: number; z: number },
 ): void {
   console.log(`[markers-demo] registering ${marker.id}`);
-  const ok = bridge.Upsert(
+  bridge.Begin(
     marker.id,
     marker.title,
     marker.description ?? '',
@@ -91,16 +91,19 @@ function register(
     base.y,
     base.z,
     marker.color,
+  );
+  bridge.Style(
+    marker.id,
     marker.scale ?? 1,
     0,
     marker.distance ?? 100,
     marker.zoom?.min ?? -1,
     marker.zoom?.max ?? -1,
     SURFACE_MASK,
-    marker.keys.length,
     marker.durationMs,
-    marker.loop ?? true,
   );
+  bridge.Flags(marker.id, marker.loop ?? true, marker.keys.length);
+  const ok = bridge.Commit(marker.id);
   for (const [keyIndex, key] of marker.keys.entries()) {
     bridge.SetKey(
       marker.id,
@@ -123,31 +126,6 @@ function spawn(
   bridge: NonNullable<typeof mp.game.MarkersBridge>,
   base: { x: number; y: number; z: number },
 ): void {
-  // Ladder first: each step is a separate tick, so a crash names the step.
-  // 0-9 exercise the REDscript side, 10-12 the JS marshalling.
-  type BridgeDebug = {
-    DebugStep?: (step: number) => string;
-    JsProbeBool?: (value: boolean) => boolean;
-    JsProbeFloat?: (value: number) => number;
-    JsProbeMany?: (...values: number[]) => number;
-  };
-  const debug = bridge as unknown as BridgeDebug;
-  const ladder: (() => string)[] = [
-    ...Array.from({ length: 10 }, (_, step) => () => debug.DebugStep?.(step) ?? 'no-debugstep'),
-    () => `10-bool:${String(debug.JsProbeBool?.(true))}`,
-    () => `11-float:${String(debug.JsProbeFloat?.(1.5))}`,
-    () => `12-many:${String(debug.JsProbeMany?.(...(Array.from({ length: 17 }, () => 1) as number[])))}`,
-  ];
-  for (const [step, run] of ladder.entries()) {
-    setTimeout(() => {
-      try {
-        console.log(`[markers-demo] ladder ${step}:`, run());
-      } catch (error) {
-        console.log(`[markers-demo] ladder ${step} threw:`, String(error));
-      }
-    }, 1200 * step);
-  }
-
   for (const [offset, marker] of markers.entries()) {
     setTimeout(() => {
       try {

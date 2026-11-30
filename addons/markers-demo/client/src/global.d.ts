@@ -8,7 +8,7 @@ import type { MpClient } from '@cybermp/client-types';
 export interface MarkersBridgeDemo {
   Probe(): string;
   GetVersion(): number;
-  Upsert(
+  Begin(
     id: string,
     title: string,
     description: string,
@@ -17,16 +17,19 @@ export interface MarkersBridgeDemo {
     y: number,
     z: number,
     color: number,
+  ): boolean;
+  Style(
+    id: string,
     scale: number,
     rotation: number,
     distance: number,
     zoomMin: number,
     zoomMax: number,
     surfaceMask: number,
-    keyCount: number,
     durationMs: number,
-    loop: boolean,
   ): boolean;
+  Flags(id: string, loop: boolean, keyCount: number): boolean;
+  Commit(id: string): boolean;
   SetKey(
     id: string,
     index: number,

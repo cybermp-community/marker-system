@@ -4,13 +4,18 @@
  * Plain `.ts` with nothing but types on purpose: one file types this client
  * and every project that installs the addon. No engine imports, so the same
  * declarations compile against the official and the community type sets.
+ *
+ * Every method stays at eight arguments or fewer: the JS bridge crashes the
+ * client on long argument lists, so a marker is described in four short calls.
  */
 export interface MarkersBridge {
-  /** `public static func Probe() -> String` */
+  /** `"markers v2 loaded"` when the REDscript half is compiled in. */
   Probe(): string;
-  /** `public static func GetVersion() -> Int32` */
+  /** Contract version; bump together with the argument lists. */
   GetVersion(): number;
-  Upsert(
+
+  /** Creates or updates the marker and its position, without registering it. */
+  Begin(
     id: string,
     title: string,
     description: string,
@@ -19,16 +24,27 @@ export interface MarkersBridge {
     y: number,
     z: number,
     color: number,
+  ): boolean;
+
+  /** Sets scale, rotation, display distance, zoom range, surfaces and duration. */
+  Style(
+    id: string,
     scale: number,
     rotation: number,
     distance: number,
     zoomMin: number,
     zoomMax: number,
     surfaceMask: number,
-    keyCount: number,
     durationMs: number,
-    loop: boolean,
   ): boolean;
+
+  /** Sets the loop flag and clears the timeline so `SetKey` can fill it. */
+  Flags(id: string, loop: boolean, keyCount: number): boolean;
+
+  /** Registers the mappin, or moves/re-registers it if the surfaces changed. */
+  Commit(id: string): boolean;
+
+  /** Fills keyframe `index` (0..keyCount-1) of an existing marker. */
   SetKey(
     id: string,
     index: number,
@@ -38,6 +54,7 @@ export interface MarkersBridge {
     rotation: number,
     easing: number,
   ): void;
+
   Remove(id: string): void;
   SetVisible(id: string, visible: boolean): void;
   Clear(): void;

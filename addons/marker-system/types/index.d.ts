@@ -13,13 +13,17 @@
  */
 
 export interface MarkersBridge {
-  /** `"markers v1 loaded"` when the REDscript half is compiled in. */
+  /** `"markers v2 loaded"` when the REDscript half is compiled in. */
   Probe(): string;
-  /** Contract version; bump together with the argument list. */
+  /** Contract version; bump together with the argument lists. */
   GetVersion(): number;
 
-  /** Creates or updates a marker; it resets that marker's keyframes. */
-  Upsert(
+  /**
+   * Creates or updates the marker and its position, without registering it.
+   * Every method stays at eight arguments or fewer: the JS bridge crashes the
+   * client on longer argument lists.
+   */
+  Begin(
     id: string,
     title: string,
     description: string,
@@ -29,26 +33,30 @@ export interface MarkersBridge {
     z: number,
     /** `(a << 24) | (r << 16) | (g << 8) | b`; `0` means "not set". */
     color: number,
+  ): boolean;
+
+  /** Scale, rotation, display distance, world-map zoom range, surfaces, duration. */
+  Style(
+    id: string,
     scale: number,
     rotation: number,
-    /** Metres; the marker hides beyond it in the 3D world. */
     distance: number,
-    /** World-map zoom levels, inclusive; `-1` means unbounded. */
     zoomMin: number,
     zoomMax: number,
     /** `world = 1`, `map = 2`, `minimap = 4`. */
     surfaceMask: number,
-    keyCount: number,
-    /** Timeline length in milliseconds; `0` for a static marker. */
     durationMs: number,
-    loop: boolean,
   ): boolean;
 
-  /** Fills keyframe `index` (0..keyCount-1) of an existing marker. */
+  /** Loop flag; also clears the timeline so `SetKey` can fill it. */
+  Flags(id: string, loop: boolean, keyCount: number): boolean;
+
+  /** Registers the mappin, or moves/re-registers it when the surfaces changed. */
+  Commit(id: string): boolean;
+
   SetKey(
     id: string,
     index: number,
-    /** Position on the timeline, 0..1. */
     at: number,
     color: number,
     scale: number,

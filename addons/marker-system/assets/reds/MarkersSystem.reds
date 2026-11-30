@@ -29,69 +29,91 @@ public class MarkersSystem extends ScriptableSystem {
     return IsDefined(this.m_mappinSystem);
   }
 
-  public func UpsertMarker(id: String, title: String, description: String, icon: String, position: Vector4, color: Uint32, scale: Float, rotation: Float, distance: Float, zoomMin: Int32, zoomMax: Int32, surfaceMask: Int32, durationMs: Float, loop: Bool) -> Bool {
-    if surfaceMask <= 0 || !this.EnsureMappinSystem() {
-      return false;
-    };
-
+  public func BeginMarker(id: String, title: String, description: String, icon: String, position: Vector4, color: Uint32) -> Bool {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if IsDefined(record) {
       record.data.title = title;
       record.data.description = description;
       record.data.icon = StringToName(icon);
       record.data.color = color;
-      record.data.scale = scale;
-      record.data.rotation = rotation;
-      record.data.distance = distance;
-      record.data.zoomMin = zoomMin;
-      record.data.zoomMax = zoomMax;
-      record.data.durationMs = durationMs;
-      record.data.loop = loop;
-      ArrayClear(record.data.keys);
-      record.data.startedAt = MarkersSystem.NowSeconds();
-      record.data.m_range = distance;
-      if !Equals(record.position, position) {
-        record.position = position;
-        this.m_mappinSystem.SetMappinPosition(record.mappin, position);
-      };
-      if record.data.surfaceMask != surfaceMask {
-        this.m_mappinSystem.UnregisterMappin(record.mappin);
-        record.data.surfaceMask = surfaceMask;
-        record.mappin = this.Register(id, position, record.data);
-      };
+      record.position = position;
       return true;
     };
-
     let data: ref<MarkersMappinData> = new MarkersMappinData();
-    data.m_isQuest = true;
-    data.m_visibleThroughWalls = false;
-    data.m_range = distance;
-    data.m_gameplayRole = EGameplayRole.FastTravel;
-    data.m_textureID = t"MappinIcons.GenericDeviceMappin";
-    data.m_showOnMiniMap = true;
     data.id = id;
     data.title = title;
     data.description = description;
     data.icon = StringToName(icon);
     data.color = color;
-    data.scale = scale;
-    data.rotation = rotation;
-    data.distance = distance;
-    data.zoomMin = zoomMin;
-    data.zoomMax = zoomMax;
-    data.surfaceMask = surfaceMask;
+    data.scale = 1.0;
+    data.rotation = 0.0;
+    data.distance = 100.0;
+    data.zoomMin = -1;
+    data.zoomMax = -1;
+    data.surfaceMask = 7;
     data.visible = true;
-    data.durationMs = durationMs;
-    data.loop = loop;
+    data.durationMs = 0.0;
+    data.loop = true;
     data.startedAt = MarkersSystem.NowSeconds();
-
+    data.m_isQuest = true;
+    data.m_showOnMiniMap = true;
+    data.m_textureID = t"MappinIcons.GenericDeviceMappin";
+    data.m_gameplayRole = EGameplayRole.FastTravel;
     let created: ref<MarkersRecord> = new MarkersRecord();
     created.id = id;
     created.data = data;
     created.position = position;
     created.active = true;
-    created.mappin = this.Register(id, position, data);
+    created.registered = false;
+    created.registeredMask = 0;
     ArrayPush(this.m_records, created);
+    return true;
+  }
+
+  public func StyleMarker(id: String, scale: Float, rotation: Float, distance: Float, zoomMin: Int32, zoomMax: Int32, surfaceMask: Int32, durationMs: Float) -> Bool {
+    let record: ref<MarkersRecord> = this.FindRecord(id);
+    if !IsDefined(record) {
+      return false;
+    };
+    record.data.scale = scale;
+    record.data.rotation = rotation;
+    record.data.distance = distance;
+    record.data.zoomMin = zoomMin;
+    record.data.zoomMax = zoomMax;
+    record.data.surfaceMask = surfaceMask;
+    record.data.durationMs = durationMs;
+    record.data.m_range = distance;
+    return true;
+  }
+
+  public func SetMarkerFlags(id: String, loop: Bool, keyCount: Int32) -> Bool {
+    let record: ref<MarkersRecord> = this.FindRecord(id);
+    if !IsDefined(record) {
+      return false;
+    };
+    record.data.loop = loop;
+    ArrayClear(record.data.keys);
+    record.data.startedAt = MarkersSystem.NowSeconds();
+    return true;
+  }
+
+  public func CommitMarker(id: String) -> Bool {
+    let record: ref<MarkersRecord> = this.FindRecord(id);
+    if !IsDefined(record) || !this.EnsureMappinSystem() {
+      return false;
+    };
+    if record.registered && record.registeredMask != record.data.surfaceMask {
+      this.m_mappinSystem.UnregisterMappin(record.mappin);
+      record.registered = false;
+    };
+    if record.registered {
+      this.m_mappinSystem.SetMappinPosition(record.mappin, record.position);
+      return true;
+    };
+    record.data.startedAt = MarkersSystem.NowSeconds();
+    record.mappin = this.Register(id, record.position, record.data);
+    record.registered = true;
+    record.registeredMask = record.data.surfaceMask;
     return true;
   }
 
@@ -155,108 +177,6 @@ public class MarkersSystem extends ScriptableSystem {
       };
     };
     ArrayClear(this.m_records);
-  }
-
-
-  public func DebugCreate() -> Bool {
-    let data: ref<MarkersMappinData> = new MarkersMappinData();
-    data.id = "debug";
-    data.title = "debug";
-    data.description = "";
-    data.icon = n"MappinIcons.GenericDeviceMappin";
-    data.color = 4294901760u;
-    data.scale = 1.0;
-    data.rotation = 0.0;
-    data.distance = 100.0;
-    data.zoomMin = -1;
-    data.zoomMax = -1;
-    data.surfaceMask = 7;
-    data.visible = true;
-    data.durationMs = 0.0;
-    data.loop = true;
-    data.startedAt = MarkersSystem.NowSeconds();
-    return IsDefined(data);
-  }
-
-  public func DebugRegister() -> Bool {
-    if !this.EnsureMappinSystem() {
-      return false;
-    };
-    let player = GetPlayer(this.GetGameInstance());
-    if !IsDefined(player) {
-      return false;
-    };
-    let data: ref<MarkersMappinData> = new MarkersMappinData();
-    data.id = "debug";
-    data.icon = n"MappinIcons.GenericDeviceMappin";
-    data.color = 4294901760u;
-    data.scale = 1.0;
-    data.distance = 100.0;
-    data.zoomMin = -1;
-    data.zoomMax = -1;
-    data.surfaceMask = 7;
-    data.visible = true;
-    let info: MappinData;
-    info.mappinType = t"Mappins.MarkersMappin7";
-    info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
-    info.active = true;
-    info.debugCaption = "debug";
-    info.scriptData = data;
-    this.m_mappinSystem.RegisterMappin(info, player.GetWorldPosition());
-    return true;
-  }
-
-
-  /** Registers one marker with progressively more of the vanilla fields set. */
-  public func DebugRegisterVariant(variant: Int32) -> Bool {
-    if !this.EnsureMappinSystem() {
-      return false;
-    };
-    let player = GetPlayer(this.GetGameInstance());
-    if !IsDefined(player) {
-      return false;
-    };
-    let data: ref<MarkersMappinData> = new MarkersMappinData();
-    data.id = "debug-" + ToString(variant);
-    data.icon = n"MappinIcons.GenericDeviceMappin";
-    data.color = 4294901760u;
-    data.scale = 1.0;
-    data.distance = 100.0;
-    data.zoomMin = -1;
-    data.zoomMax = -1;
-    data.surfaceMask = 7;
-    data.visible = true;
-    if variant >= 5 {
-      data.m_showOnMiniMap = true;
-    };
-    if variant >= 6 {
-      data.m_isQuest = true;
-    };
-    if variant >= 7 {
-      data.m_textureID = t"MappinIcons.GenericDeviceMappin";
-    };
-    if variant >= 8 {
-      data.m_range = 100.0;
-      data.m_gameplayRole = EGameplayRole.FastTravel;
-    };
-    let info: MappinData;
-    info.mappinType = t"Mappins.MarkersMappin7";
-    info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
-    info.active = true;
-    info.debugCaption = "debug-" + ToString(variant);
-    info.scriptData = data;
-    this.m_mappinSystem.RegisterMappin(info, player.GetWorldPosition());
-    return true;
-  }
-
-  /** The real path: exactly what the bridge calls, with fixed arguments. */
-  public func DebugFullUpsert() -> Bool {
-    let player = GetPlayer(this.GetGameInstance());
-    if !IsDefined(player) {
-      return false;
-    };
-    let position: Vector4 = player.GetWorldPosition();
-    return this.UpsertMarker("debug-full", "Debug", "", "MappinIcons.GenericDeviceMappin", position, 4294901760u, 1.0, 0.0, 100.0, -1, -1, 7, 0.0, true);
   }
 
 

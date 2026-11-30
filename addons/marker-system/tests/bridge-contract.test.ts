@@ -37,25 +37,19 @@ function declaredNames(source: string, method: string, where: string): string[] 
 }
 
 const expected: Record<string, string[]> = {
-  Upsert: [
+  Begin: ['id', 'title', 'description', 'icon', 'x', 'y', 'z', 'color'],
+  Style: [
     'id',
-    'title',
-    'description',
-    'icon',
-    'x',
-    'y',
-    'z',
-    'color',
     'scale',
     'rotation',
     'distance',
     'zoomMin',
     'zoomMax',
     'surfaceMask',
-    'keyCount',
     'durationMs',
-    'loop',
   ],
+  Flags: ['id', 'loop', 'keyCount'],
+  Commit: ['id'],
   SetKey: ['id', 'index', 'at', 'color', 'scale', 'rotation', 'easing'],
   Remove: ['id'],
   SetVisible: ['id', 'visible'],
@@ -92,11 +86,22 @@ test('the published types pin the same order', () => {
 });
 
 test('the client port sends the arguments in that order', () => {
-  for (const method of ['Upsert', 'SetKey', 'Remove', 'SetVisible', 'Clear']) {
+  for (const method of ['Begin', 'Style', 'Flags', 'Commit', 'SetKey', 'Remove', 'SetVisible', 'Clear']) {
     assert.deepEqual(
       declaredNames(clientPort, method, 'client/src/client.ts'),
       expected[method],
       `client/src/client.ts ${method}`,
+    );
+  }
+});
+
+test('no bridge method takes more than eight arguments', () => {
+  // Measured in game: a 17-argument call crashed the client, one and two
+  // argument calls did not. Eight is the old working bridge's ceiling.
+  for (const method of Object.keys(expected)) {
+    assert.ok(
+      redsNames(method).length <= 8,
+      `MarkersBridge.${method} takes ${redsNames(method).length} arguments`,
     );
   }
 });
