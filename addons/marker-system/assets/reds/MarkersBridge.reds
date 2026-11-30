@@ -1,5 +1,3 @@
-module Markers
-
 /**
  * The addon's public contract. Any resource with `use_game_natives = true`
  * calls these methods through `mp.game.MarkersBridge`; argument order is

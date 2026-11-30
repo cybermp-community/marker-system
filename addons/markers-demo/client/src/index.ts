@@ -75,12 +75,10 @@ const markers: DemoMarker[] = [
   },
 ];
 
-function spawn(base: { x: number; y: number; z: number }): void {
-  const bridge = mp.game.MarkersBridge;
-  if (!bridge) {
-    console.log('[markers-demo] MarkersBridge is missing (built with --no-redscripts?)');
-    return;
-  }
+function spawn(
+  bridge: NonNullable<typeof mp.game.MarkersBridge>,
+  base: { x: number; y: number; z: number },
+): void {
   for (const [offset, marker] of markers.entries()) {
     const ok = bridge.Upsert(
       marker.id,
@@ -117,12 +115,56 @@ function spawn(base: { x: number; y: number; z: number }): void {
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
 }
 
-mp.game.onLocalPlayerSpawned(() => {
-  const player = mp.game.GetPlayer();
-  if (!player) {
-    console.log('[markers-demo] no player yet');
-    return;
-  }
-  const position = player.GetWorldPosition();
-  spawn({ x: position.x, y: position.y, z: position.z });
-});
+/**
+ * This client build does not expose every hook the declarations promise
+ * (`onLocalPlayerSpawned` was missing at runtime) and the REDscript classes
+ * attach to `mp.game` only once the world is loaded, so the demo polls for the
+ * player and the bridge instead of trusting a hook.
+ */
+function waitForGame(then: (bridge: NonNullable<typeof mp.game.MarkersBridge>) => void): void {
+  const game = mp.game as unknown as { GetPlayer?: () => unknown };
+  const hooks = Object.keys(mp.game).filter((name) => name.startsWith('on'));
+  console.log('[markers-demo] game hooks:', hooks.join(',') || '(none)');
+
+  let fired = false;
+  let attempts = 0;
+  const poll = setInterval(() => {
+    attempts += 1;
+    let player: unknown;
+    let bridge: typeof mp.game.MarkersBridge;
+    try {
+      player = game.GetPlayer?.();
+      bridge = mp.game.MarkersBridge;
+    } catch (error) {
+      console.log('[markers-demo] probe threw:', String(error));
+      clearInterval(poll);
+      return;
+    }
+    if (!player || !bridge) {
+      if (attempts === 60) console.log('[markers-demo] still waiting for player/bridge');
+      return;
+    }
+    clearInterval(poll);
+    if (fired) return;
+    fired = true;
+    try {
+      then(bridge);
+    } catch (error) {
+      console.log('[markers-demo] spawn failed:', String(error));
+    }
+  }, 500);
+}
+
+try {
+  waitForGame((bridge) => {
+    const player = mp.game.GetPlayer();
+    if (!player) {
+      console.log('[markers-demo] player vanished before spawning markers');
+      return;
+    }
+    const position = player.GetWorldPosition();
+    spawn(bridge, { x: position.x, y: position.y, z: position.z });
+  });
+} catch (error) {
+  console.log('[markers-demo] client failed:', String(error));
+}

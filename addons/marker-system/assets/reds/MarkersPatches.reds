@@ -1,5 +1,3 @@
-module Markers
-
 public class MarkersPatchesUtil extends IScriptable {
   public static func DataFor(mappin: ref<IMappin>) -> ref<MarkersMappinData> {
     if !IsDefined(mappin) {

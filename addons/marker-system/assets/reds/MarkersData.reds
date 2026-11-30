@@ -1,5 +1,3 @@
-module Markers
-
 public struct MarkersKeyframe {
   public let at: Float;
   public let color: Uint32;

@@ -1,5 +1,3 @@
-module Markers
-
 public class MarkersSystem extends ScriptableSystem {
   private let m_mappinSystem: ref<MappinSystem>;
   private let m_records: array<ref<MarkersRecord>>;
