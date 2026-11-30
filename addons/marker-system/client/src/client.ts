@@ -18,6 +18,8 @@ export interface MarkersBridgePort {
     zoomMax: number,
     surfaceMask: number,
     keyCount: number,
+    durationMs: number,
+    loop: boolean,
   ): boolean;
   SetKey(
     id: string,
@@ -75,6 +77,8 @@ export function createMarkers(
       norm.zoomMax,
       norm.surfaceMask,
       norm.keys.length,
+      norm.durationMs,
+      norm.loop,
     );
     for (const [index, key] of norm.keys.entries()) {
       port.SetKey(norm.id, index, key.at, key.color, key.scale, key.rotation, key.easing);

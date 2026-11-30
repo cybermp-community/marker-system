@@ -66,6 +66,8 @@ test('upsert sends one Upsert with the contract argument order', () => {
     -1,
     7,
     2,
+    500,
+    true,
   ]);
 });
 
