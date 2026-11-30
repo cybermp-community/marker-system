@@ -1,0 +1,10 @@
+#:schema https://schemas.cyber.mp/resource/schema.json
+
+# markers: declarative map/3D markers driven from JS through `mp.game.MarkersBridge`.
+client_script = ["./client.js"]
+file = ["./assets/**/*"]
+use_game_natives = true
+hotreload = true
+
+author = "gangwar"
+version = "0.1.0"

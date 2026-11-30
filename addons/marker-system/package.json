@@ -1,0 +1,19 @@
+{
+  "name": "gangwar-markers",
+  "version": "0.1.0",
+  "description": "CyberMP addon: declarative markers for world map, minimap and 3D world, driven from JS.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run.mjs"
+  },
+  "cybermp": {
+    "resource": "markers",
+    "build": {
+      "client": {
+        "entry": "client/src/index.ts"
+      }
+    }
+  }
+}
