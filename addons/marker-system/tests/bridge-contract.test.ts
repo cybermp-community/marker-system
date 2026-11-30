@@ -5,52 +5,102 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const reds = readFileSync(resolve(here, '../assets/reds/MarkersBridge.reds'), 'utf8');
-const declarations = readFileSync(resolve(here, '../shared/src/reds.ts'), 'utf8');
 
-function count(params: string): number {
+function stripComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+const reds = stripComments(
+  readFileSync(resolve(here, '../assets/reds/MarkersBridge.reds'), 'utf8'),
+);
+const declarations = stripComments(readFileSync(resolve(here, '../shared/src/reds.ts'), 'utf8'));
+const publishedTypes = stripComments(readFileSync(resolve(here, '../types/index.d.ts'), 'utf8'));
+const clientPort = stripComments(readFileSync(resolve(here, '../client/src/client.ts'), 'utf8'));
+
+function names(params: string): string[] {
   return params
     .split(',')
-    .map((part) => part.trim())
-    .filter((part) => part !== '').length;
+    .map((part) => part.split(':')[0]?.trim() ?? '')
+    .filter((name) => name !== '');
 }
 
-function redsArity(name: string): number {
-  const match = new RegExp(`func ${name}\\(([^)]*)\\)`).exec(reds);
-  assert.ok(match, `MarkersBridge.${name} is missing from MarkersBridge.reds`);
-  return count(match[1] ?? '');
+function redsNames(method: string): string[] {
+  const match = new RegExp(`func ${method}\\(([^)]*)\\)`).exec(reds);
+  assert.ok(match, `MarkersBridge.${method} is missing from MarkersBridge.reds`);
+  return names(match[1] ?? '');
 }
 
-function declarationArity(name: string): number {
-  const match = new RegExp(`\\n  ${name}\\(([^)]*)\\)`).exec(declarations);
-  assert.ok(match, `MarkersBridge.${name} is missing from shared/src/reds.ts`);
-  return count(match[1] ?? '');
+function declaredNames(source: string, method: string, where: string): string[] {
+  const match = new RegExp(`\\n  ${method}\\(([^)]*)\\)`).exec(source);
+  assert.ok(match, `MarkersBridge.${method} is missing from ${where}`);
+  return names(match[1] ?? '');
 }
 
-const expected = {
-  Upsert: 17,
-  SetKey: 7,
-  Remove: 1,
-  SetVisible: 2,
-  Clear: 0,
-  GetVersion: 0,
-  Probe: 0,
+const expected: Record<string, string[]> = {
+  Upsert: [
+    'id',
+    'title',
+    'description',
+    'icon',
+    'x',
+    'y',
+    'z',
+    'color',
+    'scale',
+    'rotation',
+    'distance',
+    'zoomMin',
+    'zoomMax',
+    'surfaceMask',
+    'keyCount',
+    'durationMs',
+    'loop',
+  ],
+  SetKey: ['id', 'index', 'at', 'color', 'scale', 'rotation', 'easing'],
+  Remove: ['id'],
+  SetVisible: ['id', 'visible'],
+  Clear: [],
+  GetVersion: [],
+  Probe: [],
 };
 
-test('the REDscript bridge keeps the argument counts the port sends', () => {
-  const actual = Object.fromEntries(
-    Object.keys(expected).map((name) => [name, redsArity(name)] as const),
-  );
-  assert.deepEqual(actual, expected);
+test('the REDscript bridge matches the contract argument lists', () => {
+  for (const [method, order] of Object.entries(expected)) {
+    assert.deepEqual(redsNames(method), order, `MarkersBridge.reds ${method}`);
+  }
 });
 
-test('the published declarations match the REDscript bridge', () => {
-  const actual = Object.fromEntries(
-    Object.keys(expected).map((name) => [name, declarationArity(name)] as const),
-  );
-  assert.deepEqual(actual, expected);
+test('the shared declarations match the REDscript bridge', () => {
+  for (const [method, order] of Object.entries(expected)) {
+    if (method === 'Probe') continue;
+    assert.deepEqual(
+      declaredNames(declarations, method, 'shared/src/reds.ts'),
+      order,
+      `shared/src/reds.ts ${method}`,
+    );
+  }
 });
 
-test('the arity reader catches a mismatch instead of passing silently', () => {
-  assert.throws(() => redsArity('DoesNotExist'));
+test('the published types pin the same order', () => {
+  for (const [method, order] of Object.entries(expected)) {
+    assert.deepEqual(
+      declaredNames(publishedTypes, method, 'types/index.d.ts'),
+      order,
+      `types/index.d.ts ${method}`,
+    );
+  }
+});
+
+test('the client port sends the arguments in that order', () => {
+  for (const method of ['Upsert', 'SetKey', 'Remove', 'SetVisible', 'Clear']) {
+    assert.deepEqual(
+      declaredNames(clientPort, method, 'client/src/client.ts'),
+      expected[method],
+      `client/src/client.ts ${method}`,
+    );
+  }
+});
+
+test('the order reader catches a mismatch instead of passing silently', () => {
+  assert.throws(() => redsNames('DoesNotExist'));
 });

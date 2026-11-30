@@ -165,16 +165,24 @@ public class MarkersSystem extends ScriptableSystem {
   }
 
   public func IsZoomVisible(data: ref<MarkersMappinData>) -> Bool {
-    if !this.hasZoom {
+    if data.zoomMin < 0 && data.zoomMax < 0 {
       return true;
     };
-    if data.zoomMin >= 0 && this.zoomLevel < data.zoomMin {
+    let level: Int32 = this.zoomLevel;
+    if !this.hasZoom {
+      level = 0;
+    };
+    if data.zoomMin >= 0 && level < data.zoomMin {
       return false;
     };
-    if data.zoomMax >= 0 && this.zoomLevel > data.zoomMax {
+    if data.zoomMax >= 0 && level > data.zoomMax {
       return false;
     };
     return true;
+  }
+
+  public func HasZoomRange(data: ref<MarkersMappinData>) -> Bool {
+    return data.zoomMin >= 0 || data.zoomMax >= 0;
   }
 
   public func FindRecord(id: String) -> ref<MarkersRecord> {
@@ -276,7 +284,7 @@ public class MarkersSystem extends ScriptableSystem {
     let info: MappinData;
     info.mappinType = MarkersSystem.MappinTypeFor(data.surfaceMask);
     info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
-    info.active = true;
+    info.active = data.visible;
     info.visibleThroughWalls = false;
     info.debugCaption = id;
     info.scriptData = data;

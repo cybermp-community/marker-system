@@ -97,7 +97,7 @@ protected func ApplyMarkersZoom(out opacity: Float, out interactive: Bool) -> Vo
     return;
   };
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
-  if !IsDefined(data) {
+  if !IsDefined(data) || !system.HasZoomRange(data) {
     return;
   };
   let visible: Bool = system.IsZoomVisible(data);

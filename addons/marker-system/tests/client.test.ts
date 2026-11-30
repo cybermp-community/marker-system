@@ -155,3 +155,15 @@ test('upsert reports warnings instead of throwing', () => {
   });
   assert.equal(warnings.length, 2);
 });
+
+test('a no-op upsert does not repeat warnings', () => {
+  const { port } = fakePort();
+  const warnings: string[] = [];
+  const markers = createMarkers(port, (messages) => warnings.push(...messages));
+  const bad = { id: 'no-icon', x: 0, y: 0, z: 0, icon: '' };
+  markers.upsert(bad);
+  const seen = warnings.length;
+  assert.ok(seen > 0);
+  markers.upsert(bad);
+  assert.equal(warnings.length, seen);
+});

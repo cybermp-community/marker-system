@@ -146,17 +146,30 @@ export function normalizeSpec(spec: MarkerSpec): NormalizedMarker {
           cursorColor = parsed;
         }
       }
-      if (key.scale !== undefined) cursorScale = key.scale;
+      if (key.scale !== undefined) {
+        if (key.scale > 0) {
+          cursorScale = key.scale;
+        } else {
+          warnings.push(`keyframe ${index} scale ${key.scale} is not positive, inheriting`);
+        }
+      }
       if (key.rotation !== undefined) cursorRotation = key.rotation;
+      if (key.at < 0 || key.at > 1) {
+        warnings.push(`keyframe ${index} at ${key.at} is outside 0..1, clamped`);
+      }
       keys.push({
-        at: key.at,
+        at: Math.min(Math.max(key.at, 0), 1),
         color: cursorColor,
         scale: cursorScale,
         rotation: cursorRotation,
         easing: key.easing ?? 0,
       });
     }
-    if (keys.length === 0 || durationMs <= 0) {
+    if (keys.length === 1) {
+      warnings.push('a single keyframe is inert: the marker stays at its base values');
+      keys.length = 0;
+      durationMs = 0;
+    } else if (keys.length === 0 || durationMs <= 0) {
       warnings.push('timeline is inert: it needs at least one keyframe and a positive duration');
       keys.length = 0;
       durationMs = 0;

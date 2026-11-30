@@ -45,14 +45,14 @@ public class MarkersRecord {
 
 public abstract class MarkersColor {
   public static func Red(color: Uint32) -> Float {
-    return Cast<Float>((color / 16777216u) % 256u) / 255.0;
-  }
-
-  public static func Green(color: Uint32) -> Float {
     return Cast<Float>((color / 65536u) % 256u) / 255.0;
   }
 
-  public static func Blue(color: Uint32) -> Float {
+  public static func Green(color: Uint32) -> Float {
     return Cast<Float>((color / 256u) % 256u) / 255.0;
+  }
+
+  public static func Blue(color: Uint32) -> Float {
+    return Cast<Float>(color % 256u) / 255.0;
   }
 }

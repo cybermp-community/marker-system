@@ -62,3 +62,27 @@ test('normalizeSpec substitutes a fallback icon when the icon is empty', () => {
   assert.equal(n.warnings.length, 1);
   assert.match(n.warnings[0], /icon/);
 });
+
+test('a single keyframe leaves the marker static at its base values', () => {
+  const n = normalizeSpec({
+    ...base,
+    color: '#ff0000',
+    timeline: { durationMs: 1000, keys: [{ at: 0, scale: 2 }] },
+  });
+  assert.deepEqual(n.keys, []);
+  assert.equal(n.durationMs, 0);
+  assert.equal(n.scale, 1);
+  assert.equal(n.warnings.length, 1);
+  assert.match(n.warnings[0], /single keyframe|inert/);
+});
+
+test('keyframe positions are clamped and non-positive scales fall back', () => {
+  const n = normalizeSpec({
+    ...base,
+    timeline: { durationMs: 100, keys: [{ at: -1, scale: 0 }, { at: 2 }] },
+  });
+  assert.equal(n.keys[0]?.at, 0);
+  assert.equal(n.keys[0]?.scale, 1);
+  assert.equal(n.keys[1]?.at, 1);
+  assert.ok(n.warnings.length >= 2);
+});

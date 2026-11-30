@@ -12,8 +12,8 @@ ticks.
 - Timeline animation with non-linear easing (`linear`, `easeIn`, `easeOut`,
   `easeInOut`, `sine`, `step`); keyframes interpolate colour, scale and rotation.
 - A non-empty description shows in the world-map tooltip on hover.
-- State lives in REDscript, so a marker survives resource reloads of the code
-  that created it until it is removed or the markers resource stops.
+- State lives in REDscript, so a marker stays put while the addon that created
+  it is reloaded; stopping the `markers` resource itself clears everything.
 
 ## Public API
 
@@ -63,7 +63,12 @@ mappin under the same string id.
 
 - Icons come from the vanilla `mappin_icons.inkatlas`; there is no custom atlas.
 - The world-map zoom range only affects the world map, not the minimap or 3D.
+  Until the map reports a zoom level, level 0 is assumed.
 - `mp.exports` is not used; the REDscript class is the contract.
+- Validation lives in the client facade: an empty icon, a non-positive scale or
+  a malformed colour is replaced and reported. A caller that talks to
+  `mp.game.MarkersBridge` directly gets none of that.
+- A timeline with a single keyframe is inert: the marker keeps its base values.
 - Removing this addon removes the markers: nothing else owns the patch surface.
 
 ## Development

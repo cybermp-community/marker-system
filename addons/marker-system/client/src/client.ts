@@ -89,12 +89,12 @@ export function createMarkers(
     const previous = entries.get(spec.id);
     const norm = normalizeSpec(spec);
     norm.visible = previous?.norm.visible ?? true;
-    if (norm.warnings.length > 0) onWarning?.(norm.warnings);
 
     if (previous && sameState(previous.norm, norm)) {
       entries.set(spec.id, { spec, norm });
       return false;
     }
+    if (norm.warnings.length > 0) onWarning?.(norm.warnings);
     send(norm);
     entries.set(spec.id, { spec, norm });
     return true;
