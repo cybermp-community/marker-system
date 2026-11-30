@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createMarkers } from '../client/src/index.ts';
+import type { MarkersBridgePort } from '../client/src/index.ts';
+import type { MarkerSpec } from '../shared/src/index.ts';
+
+type Call = [string, ...unknown[]];
+
+function fakePort() {
+  const calls: Call[] = [];
+  const port: MarkersBridgePort = {
+    Upsert: (...args) => {
+      calls.push(['Upsert', ...args] as Call);
+      return true;
+    },
+    SetKey: (...args) => {
+      calls.push(['SetKey', ...args] as Call);
+    },
+    Remove: (id) => {
+      calls.push(['Remove', id]);
+    },
+    SetVisible: (id, visible) => {
+      calls.push(['SetVisible', id, visible]);
+    },
+    Clear: () => {
+      calls.push(['Clear']);
+    },
+    GetVersion: () => 1,
+  };
+  return { port, calls };
+}
+
+const spec: MarkerSpec = {
+  id: 'cap-1',
+  x: 10,
+  y: 20,
+  z: 30,
+  icon: 'MappinIcons.GenericDeviceMappin',
+  title: 'Capture point',
+  description: 'Hold the zone',
+  color: '#ff0000',
+  scale: 1.5,
+  timeline: {
+    durationMs: 500,
+    keys: [{ at: 0, scale: 1 }, { at: 1, scale: 2, easing: 3 }],
+  },
+};
+
+test('upsert sends one Upsert with the contract argument order', () => {
+  const { port, calls } = fakePort();
+  createMarkers(port).upsert(spec);
+  assert.deepEqual(calls[0], [
+    'Upsert',
+    'cap-1',
+    'Capture point',
+    'Hold the zone',
+    'MappinIcons.GenericDeviceMappin',
+    10,
+    20,
+    30,
+    0xffff0000,
+    1.5,
+    0,
+    100,
+    -1,
+    -1,
+    7,
+    2,
+  ]);
+});
+
+test('a repeated upsert of the same declaration sends nothing', () => {
+  const { port, calls } = fakePort();
+  const markers = createMarkers(port);
+  markers.upsert(spec);
+  const before = calls.length;
+  markers.upsert(spec);
+  assert.equal(calls.length, before);
+});
+
+test('changing only the colour resends the base fields and the keys', () => {
+  const { port, calls } = fakePort();
+  const markers = createMarkers(port);
+  markers.upsert(spec);
+  calls.length = 0;
+  markers.update('cap-1', { color: '#00ff00' });
+  assert.equal(calls.filter(([name]) => name === 'Upsert').length, 1);
+  assert.equal(calls.filter(([name]) => name === 'SetKey').length, 2);
+  assert.equal(calls[0]?.[8], 0xff00ff00);
+});
+
+test('upsert keeps the marker hidden when setVisible(false) came first', () => {
+  const { port, calls } = fakePort();
+  const markers = createMarkers(port);
+  markers.upsert(spec);
+  markers.setVisible('cap-1', false);
+  calls.length = 0;
+  markers.update('cap-1', { color: '#0000ff' });
+  assert.equal(calls.filter(([name]) => name === 'SetVisible').length, 0);
+});
+
+test('setVisible only sends a command when the state changes', () => {
+  const { port, calls } = fakePort();
+  const markers = createMarkers(port);
+  markers.upsert(spec);
+  calls.length = 0;
+  markers.setVisible('cap-1', false);
+  markers.setVisible('cap-1', false);
+  assert.deepEqual(calls, [['SetVisible', 'cap-1', false]]);
+});
+
+test('remove sends one Remove and a later upsert recreates the marker', () => {
+  const { port, calls } = fakePort();
+  const markers = createMarkers(port);
+  markers.upsert(spec);
+  markers.remove('cap-1');
+  assert.deepEqual(calls.at(-1), ['Remove', 'cap-1']);
+  calls.length = 0;
+  markers.upsert(spec);
+  assert.equal(calls[0]?.[0], 'Upsert');
+});
+
+test('update of an unknown id behaves like upsert', () => {
+  const { port, calls } = fakePort();
+  createMarkers(port).update('cap-1', spec);
+  assert.equal(calls[0]?.[0], 'Upsert');
+});
+
+test('clear sends one Clear and forgets every marker', () => {
+  const { port, calls } = fakePort();
+  const markers = createMarkers(port);
+  markers.upsert(spec);
+  calls.length = 0;
+  markers.clear();
+  markers.upsert(spec);
+  assert.deepEqual(calls[0], ['Clear']);
+  assert.equal(calls[1]?.[0], 'Upsert');
+});
+
+test('upsert reports warnings instead of throwing', () => {
+  const { port } = fakePort();
+  const warnings: string[] = [];
+  createMarkers(port, (messages) => warnings.push(...messages)).upsert({
+    id: 'bad',
+    x: 0,
+    y: 0,
+    z: 0,
+    icon: '',
+    scale: -1,
+  });
+  assert.equal(warnings.length, 2);
+});

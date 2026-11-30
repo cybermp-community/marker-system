@@ -68,6 +68,7 @@ export interface NormalizedMarker {
 export const DEFAULT_COLOR = 0xffffffff;
 export const DEFAULT_SCALE = 1;
 export const DEFAULT_DISTANCE = 100;
+export const FALLBACK_ICON = 'MappinIcons.GenericDeviceMappin';
 export const UNBOUNDED_ZOOM = -1;
 export const SURFACE_WORLD = 1;
 export const SURFACE_MAP = 2;
@@ -110,6 +111,11 @@ export function normalizeSpec(spec: MarkerSpec): NormalizedMarker {
   }
 
   const rotation = spec.rotation ?? 0;
+  let icon = spec.icon?.trim() ?? '';
+  if (icon === '') {
+    warnings.push('icon is empty, using MappinIcons.GenericDeviceMappin');
+    icon = FALLBACK_ICON;
+  }
   const distance =
     spec.distance !== undefined && spec.distance > 0 ? spec.distance : DEFAULT_DISTANCE;
   if (spec.distance !== undefined && !(spec.distance > 0)) {
@@ -162,7 +168,7 @@ export function normalizeSpec(spec: MarkerSpec): NormalizedMarker {
     x: spec.x,
     y: spec.y,
     z: spec.z,
-    icon: spec.icon,
+    icon,
     title: spec.title ?? '',
     description: spec.description ?? '',
     color,
