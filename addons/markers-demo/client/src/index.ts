@@ -75,42 +75,62 @@ const markers: DemoMarker[] = [
   },
 ];
 
+function register(
+  bridge: NonNullable<typeof mp.game.MarkersBridge>,
+  marker: DemoMarker,
+  offset: number,
+  base: { x: number; y: number; z: number },
+): void {
+  console.log(`[markers-demo] registering ${marker.id}`);
+  const ok = bridge.Upsert(
+    marker.id,
+    marker.title,
+    marker.description ?? '',
+    ICON,
+    base.x + 1.5 * offset,
+    base.y,
+    base.z,
+    marker.color,
+    marker.scale ?? 1,
+    0,
+    marker.distance ?? 100,
+    marker.zoom?.min ?? -1,
+    marker.zoom?.max ?? -1,
+    SURFACE_MASK,
+    marker.keys.length,
+    marker.durationMs,
+    marker.loop ?? true,
+  );
+  for (const [keyIndex, key] of marker.keys.entries()) {
+    bridge.SetKey(
+      marker.id,
+      keyIndex,
+      key.at,
+      key.color ?? marker.color,
+      key.scale ?? marker.scale ?? 1,
+      key.rotation ?? 0,
+      key.easing ?? 0,
+    );
+  }
+  console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
+}
+
+/**
+ * One marker every 1.5s, each logged before it goes in: when the client dies
+ * on registration, the last line in the console names the marker.
+ */
 function spawn(
   bridge: NonNullable<typeof mp.game.MarkersBridge>,
   base: { x: number; y: number; z: number },
 ): void {
   for (const [offset, marker] of markers.entries()) {
-    const ok = bridge.Upsert(
-      marker.id,
-      marker.title,
-      marker.description ?? '',
-      ICON,
-      base.x + 1.5 * offset,
-      base.y,
-      base.z,
-      marker.color,
-      marker.scale ?? 1,
-      0,
-      marker.distance ?? 100,
-      marker.zoom?.min ?? -1,
-      marker.zoom?.max ?? -1,
-      SURFACE_MASK,
-      marker.keys.length,
-      marker.durationMs,
-      marker.loop ?? true,
-    );
-    for (const [keyIndex, key] of marker.keys.entries()) {
-      bridge.SetKey(
-        marker.id,
-        keyIndex,
-        key.at,
-        key.color ?? marker.color,
-        key.scale ?? marker.scale ?? 1,
-        key.rotation ?? 0,
-        key.easing ?? 0,
-      );
-    }
-    console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
+    setTimeout(() => {
+      try {
+        register(bridge, marker, offset, base);
+      } catch (error) {
+        console.log(`[markers-demo] ${marker.id} threw:`, String(error));
+      }
+    }, 1500 * offset);
   }
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
 }
