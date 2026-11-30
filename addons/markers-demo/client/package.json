@@ -1,0 +1,13 @@
+{
+  "name": "gangwar-markers-demo-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cybermp/client-types": "^2.7.1",
+    "typescript": "^7.0.2"
+  }
+}

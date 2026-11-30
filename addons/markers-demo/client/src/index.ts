@@ -1,0 +1,128 @@
+const ICON = 'MappinIcons.GenericDeviceMappin';
+const SURFACE_MASK = 7;
+
+interface DemoKey {
+  at: number;
+  color?: number;
+  scale?: number;
+  rotation?: number;
+  easing?: number;
+}
+
+interface DemoMarker {
+  id: string;
+  title: string;
+  description?: string;
+  color: number;
+  scale?: number;
+  distance?: number;
+  zoom?: { min: number; max: number };
+  keys: DemoKey[];
+  durationMs: number;
+  loop?: boolean;
+}
+
+const markers: DemoMarker[] = [
+  { id: 'demo-static', title: 'Static', color: 0xff00ffff, scale: 1.5, keys: [], durationMs: 0 },
+  {
+    id: 'demo-pulse',
+    title: 'Pulse',
+    color: 0xffff0000,
+    keys: [
+      { at: 0, scale: 1 },
+      { at: 0.5, scale: 2, easing: 3 },
+      { at: 1, scale: 1, easing: 3 },
+    ],
+    durationMs: 1200,
+  },
+  {
+    id: 'demo-spin',
+    title: 'Spin',
+    color: 0xff00ff00,
+    keys: [
+      { at: 0, rotation: 0 },
+      { at: 1, rotation: 6.2831853 },
+    ],
+    durationMs: 4000,
+  },
+  {
+    id: 'demo-blink',
+    title: 'Blink',
+    color: 0xff0000ff,
+    keys: [
+      { at: 0, color: 0xff0000ff },
+      { at: 0.5, color: 0xffffff00, easing: 3 },
+      { at: 1, color: 0xff0000ff, easing: 3 },
+    ],
+    durationMs: 2000,
+  },
+  {
+    id: 'demo-popup',
+    title: 'Popup marker',
+    description: 'Hovering me should show this description.',
+    color: 0xffffffff,
+    keys: [],
+    durationMs: 0,
+  },
+  { id: 'demo-near', title: 'Near only', color: 0xffff8000, distance: 30, keys: [], durationMs: 0 },
+  {
+    id: 'demo-zoomed',
+    title: 'Zoom 2..4',
+    color: 0xff8000ff,
+    zoom: { min: 2, max: 4 },
+    keys: [],
+    durationMs: 0,
+  },
+];
+
+function spawn(base: { x: number; y: number; z: number }): void {
+  const bridge = mp.game.MarkersBridge;
+  if (!bridge) {
+    console.log('[markers-demo] MarkersBridge is missing (built with --no-redscripts?)');
+    return;
+  }
+  for (const [offset, marker] of markers.entries()) {
+    const ok = bridge.Upsert(
+      marker.id,
+      marker.title,
+      marker.description ?? '',
+      ICON,
+      base.x + 1.5 * offset,
+      base.y,
+      base.z,
+      marker.color,
+      marker.scale ?? 1,
+      0,
+      marker.distance ?? 100,
+      marker.zoom?.min ?? -1,
+      marker.zoom?.max ?? -1,
+      SURFACE_MASK,
+      marker.keys.length,
+      marker.durationMs,
+      marker.loop ?? true,
+    );
+    for (const [keyIndex, key] of marker.keys.entries()) {
+      bridge.SetKey(
+        marker.id,
+        keyIndex,
+        key.at,
+        key.color ?? marker.color,
+        key.scale ?? marker.scale ?? 1,
+        key.rotation ?? 0,
+        key.easing ?? 0,
+      );
+    }
+    console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
+  }
+  console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
+}
+
+mp.game.onLocalPlayerSpawned(() => {
+  const player = mp.game.GetPlayer();
+  if (!player) {
+    console.log('[markers-demo] no player yet');
+    return;
+  }
+  const position = player.GetWorldPosition();
+  spawn({ x: position.x, y: position.y, z: position.z });
+});

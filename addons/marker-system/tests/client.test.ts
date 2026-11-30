@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createMarkers } from '../client/src/index.ts';
 import type { MarkersBridgePort } from '../client/src/index.ts';
+import { createMarkers } from '../client/src/index.ts';
 import type { MarkerSpec } from '../shared/src/index.ts';
 
 type Call = [string, ...unknown[]];
@@ -42,7 +42,10 @@ const spec: MarkerSpec = {
   scale: 1.5,
   timeline: {
     durationMs: 500,
-    keys: [{ at: 0, scale: 1 }, { at: 1, scale: 2, easing: 3 }],
+    keys: [
+      { at: 0, scale: 1 },
+      { at: 1, scale: 2, easing: 3 },
+    ],
   },
 };
 

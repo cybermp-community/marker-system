@@ -1,13 +1,13 @@
 export { parseColor, unpackColor } from './color.ts';
 export { easingValue } from './easing.ts';
 export type { MarkersBridge } from './reds.ts';
-export { FALLBACK_ICON } from './spec.ts';
 export {
   ALL_SURFACES,
   DEFAULT_COLOR,
   DEFAULT_DISTANCE,
   DEFAULT_SCALE,
   type Easing,
+  FALLBACK_ICON,
   type Keyframe,
   type MarkerSpec,
   type NormalizedKeyframe,
