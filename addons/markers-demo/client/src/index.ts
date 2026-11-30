@@ -127,13 +127,16 @@ function spawn(
   base: { x: number; y: number; z: number },
 ): void {
   for (const [offset, marker] of markers.entries()) {
-    setTimeout(() => {
-      try {
-        register(bridge, marker, offset, base);
-      } catch (error) {
-        console.log(`[markers-demo] ${marker.id} threw:`, String(error));
-      }
-    }, 15000 + 1500 * offset);
+    setTimeout(
+      () => {
+        try {
+          register(bridge, marker, offset, base);
+        } catch (error) {
+          console.log(`[markers-demo] ${marker.id} threw:`, String(error));
+        }
+      },
+      15000 + 1500 * offset,
+    );
   }
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
 }

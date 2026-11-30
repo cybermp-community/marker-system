@@ -38,16 +38,7 @@ function declaredNames(source: string, method: string, where: string): string[] 
 
 const expected: Record<string, string[]> = {
   Begin: ['id', 'title', 'description', 'icon', 'x', 'y', 'z', 'color'],
-  Style: [
-    'id',
-    'scale',
-    'rotation',
-    'distance',
-    'zoomMin',
-    'zoomMax',
-    'surfaceMask',
-    'durationMs',
-  ],
+  Style: ['id', 'scale', 'rotation', 'distance', 'zoomMin', 'zoomMax', 'surfaceMask', 'durationMs'],
   Flags: ['id', 'loop', 'keyCount'],
   Commit: ['id'],
   SetKey: ['id', 'index', 'at', 'color', 'scale', 'rotation', 'easing'],
@@ -86,7 +77,16 @@ test('the published types pin the same order', () => {
 });
 
 test('the client port sends the arguments in that order', () => {
-  for (const method of ['Begin', 'Style', 'Flags', 'Commit', 'SetKey', 'Remove', 'SetVisible', 'Clear']) {
+  for (const method of [
+    'Begin',
+    'Style',
+    'Flags',
+    'Commit',
+    'SetKey',
+    'Remove',
+    'SetVisible',
+    'Clear',
+  ]) {
     assert.deepEqual(
       declaredNames(clientPort, method, 'client/src/client.ts'),
       expected[method],
