@@ -80,3 +80,34 @@ protected func Update() -> Void {
     this.ApplyMarkersView(data);
   };
 }
+
+@wrapMethod(WorldMapMenuGameController)
+protected cb func OnZoomLevelChanged(oldLevel: Int32, newLevel: Int32) -> Bool {
+  let system = MarkersSystem.Get();
+  if IsDefined(system) {
+    system.SetZoomLevel(newLevel);
+  };
+  return wrappedMethod(oldLevel, newLevel);
+}
+
+@addMethod(BaseWorldMapMappinController)
+protected func ApplyMarkersZoom(out opacity: Float, out interactive: Bool) -> Void {
+  let system = MarkersSystem.Get();
+  if !IsDefined(system) {
+    return;
+  };
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if !IsDefined(data) {
+    return;
+  };
+  let visible: Bool = system.IsZoomVisible(data);
+  this.isVisibleInFilterAndZoom = visible;
+  opacity = visible ? 1.0 : 0.0;
+  interactive = visible;
+}
+
+@wrapMethod(BaseWorldMapMappinController)
+private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out interactive: Bool) -> Void {
+  wrappedMethod(opacity, interactive);
+  this.ApplyMarkersZoom(opacity, interactive);
+}
