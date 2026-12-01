@@ -117,6 +117,14 @@ public class MarkersMappinData extends GameplayRoleMappinData {
           let rotation: Float;
           this.Sample(color, scale, rotation);
           view.ApplyMarkersValues(color, scale, rotation);
+          let mapView: ref<BaseWorldMapMappinController> = view as BaseWorldMapMappinController;
+          if IsDefined(mapView) {
+            mapView.ApplyZoomFlags(this);
+          };
+          let worldView: ref<QuestMappinController> = view as QuestMappinController;
+          if IsDefined(worldView) {
+            worldView.ApplyDistanceVisibility(this);
+          };
         };
       };
       index = index - 1;

@@ -29,9 +29,21 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
   icon.SetRotation(sampledRotation * 57.2957795);
 }
 
+/** Zoom state for the world map, re-applied from the tick. */
+@addMethod(BaseWorldMapMappinController)
+public func ApplyZoomFlags(data: ref<MarkersMappinData>) -> Void {
+  let system = MarkersSystem.Get();
+  let visible: Bool = true;
+  if IsDefined(system) && system.HasZoomRange(data) {
+    visible = system.IsZoomVisible(data);
+  };
+  this.inZoomLevel = visible;
+  this.isVisibleInFilterAndZoom = visible;
+}
+
 /** Hides the marker in 3D once the player is outside its range. */
-@addMethod(BaseMappinBaseController)
-protected func ApplyMarkersDistance(data: ref<MarkersMappinData>) -> Void {
+@addMethod(QuestMappinController)
+protected func ApplyDistanceVisibility(data: ref<MarkersMappinData>) -> Void {
   let game: GameInstance = GetGameInstance();
   let player: ref<GameObject> = GameInstance.GetPlayerSystem(game).GetLocalPlayerMainGameObject();
   if !IsDefined(player) {
@@ -203,7 +215,6 @@ protected cb func OnUpdate() -> Bool {
     // The mod's own line: the vanilla scanning diamond sits on top of the icon.
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
     data.Refresh();
-    this.ApplyMarkersDistance(data);
   };
   return result;
 }
@@ -232,7 +243,6 @@ protected cb func OnUpdate() -> Bool {
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
     inkWidgetRef.SetVisible(this.m_selector, false);
     data.Refresh();
-    this.ApplyMarkersDistance(data);
   };
   return result;
 }

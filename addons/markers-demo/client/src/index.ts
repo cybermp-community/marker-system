@@ -7,7 +7,7 @@
  * plus an animation row and the five Heywood capture points.
  */
 const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
-const GRID_STEP = 25;
+const GRID_STEP = 50;
 const GRID_COLUMNS = 6;
 const SURFACE_MASK = 7;
 const ENABLE_SPAWN = true;
@@ -92,6 +92,7 @@ const iconMarkers: DemoMarker[] = PARTS.map((part, index) => ({
   y: ANCHOR.y - GRID_STEP * Math.floor(index / GRID_COLUMNS),
   z: ANCHOR.z,
   color: POINT_COLORS[index % POINT_COLORS.length] ?? '#ffffff',
+  distance: 0,
   keys: [],
   durationMs: 0,
   throughWalls: true,
@@ -109,6 +110,7 @@ const animationMarkers: DemoMarker[] = [
     z: ANCHOR.z,
     color: '#ff0000',
     durationMs: 1200,
+    distance: 0,
     keys: [
       { at: 0, color: '#ff0000', scale: 1, easing: 4 },
       { at: 0.5, color: '#ff0000', scale: 1.6, easing: 4 },
@@ -126,6 +128,7 @@ const animationMarkers: DemoMarker[] = [
     z: ANCHOR.z,
     color: '#0000ff',
     durationMs: 2000,
+    distance: 0,
     keys: [
       { at: 0, color: '#0000ff', scale: 1, easing: 0 },
       { at: 0.5, color: '#ffff00', scale: 1, easing: 0 },
@@ -143,6 +146,7 @@ const animationMarkers: DemoMarker[] = [
     z: ANCHOR.z,
     color: '#ffffff',
     durationMs: 3000,
+    distance: 0,
     keys: [
       { at: 0, color: '#332200', scale: 0.8, easing: 3 },
       { at: 0.5, color: '#ffffff', scale: 1.4, easing: 3 },

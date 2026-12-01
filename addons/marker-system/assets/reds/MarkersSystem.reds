@@ -55,7 +55,7 @@ public class MarkersSystem extends ScriptableSystem {
   public func Tick() -> Void {
     this.ScheduleTick();
     for record in this.m_records {
-      if record.data.durationMs > 0.0 && ArraySize(record.data.keys) > 0 {
+      if (record.data.durationMs > 0.0 && ArraySize(record.data.keys) > 0) || record.data.distance > 0.0 || record.data.zoomMin >= 0 || record.data.zoomMax >= 0 {
         record.data.Refresh();
       };
     };
@@ -107,6 +107,7 @@ public class MarkersSystem extends ScriptableSystem {
     data.m_showOnMiniMap = true;
     data.m_textureID = t"MappinIcons.GenericDeviceMappin";
     data.textureId = data.m_textureID;
+    this.EnsureTick();
     data.m_gameplayRole = EGameplayRole.FastTravel;
     let created: ref<MarkersRecord> = new MarkersRecord();
     created.id = id;
@@ -343,9 +344,8 @@ public class MarkersSystem extends ScriptableSystem {
 
   private func Register(id: String, position: Vector4, data: ref<MarkersMappinData>) -> NewMappinID {
     let info: MappinData;
-    let near: Bool = data.zoomMin >= 0 || data.zoomMax >= 0;
-    info.mappinType = MarkersSystem.MappinTypeFor(near);
-    info.variant = near ? gamedataMappinVariant.CustomPositionVariant : gamedataMappinVariant.CPO_PingGoHereVariant;
+    info.mappinType = MarkersSystem.MappinTypeFor();
+    info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
     info.active = data.visible;
     info.visibleThroughWalls = data.m_visibleThroughWalls;
     info.debugCaption = id;
@@ -358,10 +358,7 @@ public class MarkersSystem extends ScriptableSystem {
    * variant maps to a single definition, and several definitions on one variant
    * stop the world-map filter group from resolving.
    */
-  private static func MappinTypeFor(near: Bool) -> TweakDBID {
-    if near {
-      return t"Mappins.MarkersMappinNearDefinition";
-    };
+  private static func MappinTypeFor() -> TweakDBID {
     return t"Mappins.MarkersMappinDefinition";
   }
 }
