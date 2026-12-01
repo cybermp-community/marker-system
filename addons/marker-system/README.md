@@ -65,6 +65,9 @@ add `MarkerSystem?: MarkerSystem` to `mp.game` in your client's `global.d.ts`.
 - Repeating `Begin` clears the keyframes and resets the animation clock.
   `Commit` starts the clock on registration; moving an existing marker with
   `Commit` does not restart it.
+- `Commit` on an already registered marker also re-applies its title, icon,
+  colour and scale to the views that are showing it. Change the data with
+  `Begin` and commit again; no map reopen or walking away is needed.
 - Use `SetVisible` to hide or show a marker without removing it. `Remove` deletes
   one marker; `Clear` deletes all markers managed by this addon.
 

@@ -20,13 +20,38 @@ public class MarkersPatchesUtil extends IScriptable {
 @addField(BaseMappinBaseController)
 private let markersHiddenRoot: wref<inkWidget>;
 
+/** Atlas part the controller currently shows, so a refresh skips an unchanged icon. */
+@addField(BaseMappinBaseController)
+private let markersAppliedIcon: String;
+
 /** Restore only visibility that the surface gate changed, before vanilla updates a pooled view. */
 @addMethod(BaseMappinBaseController)
 protected func RestoreMarkerSurface() -> Void {
+  // A pooled view can be handed to another mappin, so the cached part is stale.
+  this.markersAppliedIcon = "";
   if IsDefined(this.markersHiddenRoot) {
     this.markersHiddenRoot.SetVisible(true);
     this.markersHiddenRoot = null;
   };
+}
+
+/**
+ * Sets the atlas part of a custom marker. Vanilla icon updates, view creation
+ * and every `MarkersMappinData.Refresh` end up here, so the cached part keeps
+ * the tick cheap for animated markers.
+ */
+@addMethod(BaseMappinBaseController)
+protected func ApplyMarkersIcon(data: ref<MarkersMappinData>) -> Void {
+  let part: String = NameToString(data.icon);
+  if Equals(part, this.markersAppliedIcon) {
+    return;
+  };
+  if !IsDefined(inkWidgetRef.Get(this.iconWidget)) {
+    return;
+  };
+  inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
+  inkImageRef.SetTexturePart(this.iconWidget, data.icon);
+  this.markersAppliedIcon = part;
 }
 
 @addMethod(BaseMappinBaseController)
@@ -68,8 +93,7 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
   let sampledScale: Float;
   let sampledRotation: Float;
   data.Sample(sampledColor, sampledScale, sampledRotation);
-  inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
-  inkImageRef.SetTexturePart(this.iconWidget, data.icon);
+  this.ApplyMarkersIcon(data);
   icon.UnbindProperty(n"tintColor");
   icon.SetTintColor(new HDRColor(MarkersColor.Red(sampledColor), MarkersColor.Green(sampledColor), MarkersColor.Blue(sampledColor), 1.0));
   icon.SetScale(new Vector2(sampledScale, sampledScale));

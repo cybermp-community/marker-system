@@ -182,6 +182,9 @@ public class MarkerRegistry extends ScriptableSystem {
     };
     if record.registered {
       this.m_mappinSystem.SetMappinPosition(record.mappin, record.position);
+      // Re-applies title, icon, colour and scale to the live views: the engine
+      // only re-reads the mappin data when it rebuilds a view.
+      record.data.Refresh();
       return true;
     };
     record.data.startedAt = MarkerRegistry.NowSeconds();

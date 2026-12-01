@@ -129,6 +129,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
           let rotation: Float;
           this.Sample(color, scale, rotation);
           if view.ApplyMarkerSurface(this) {
+            view.ApplyMarkersIcon(this);
             view.ApplyMarkersValues(color, scale, rotation);
           };
           let mapView: ref<BaseWorldMapMappinController> = view as BaseWorldMapMappinController;
