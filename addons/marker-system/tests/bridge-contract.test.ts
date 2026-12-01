@@ -44,6 +44,7 @@ function declaredNames(source: string, method: string, where: string): string[] 
 const expected: Record<string, string[]> = {
   Begin: ['id', 'title', 'description', 'icon', 'x', 'y', 'z', 'color'],
   Style: ['id', 'scale', 'rotation', 'distance', 'zoomMin', 'zoomMax', 'surfaceMask', 'durationMs'],
+  Distance: ['id', 'world', 'map'],
   Flags: ['id', 'loop', 'throughWalls'],
   Commit: ['id'],
   Texture: ['id', 'name'],
@@ -228,7 +229,7 @@ test('no bridge method takes more than eight arguments', () => {
 });
 
 test('the contract version is 5', () => {
-  assert.match(reds, /func GetVersion\(\) -> Int32 \{\s*return 5;/);
+  assert.match(reds, /func GetVersion\(\) -> Int32 \{\s*return 7;/);
 });
 
 test('a repeated Begin clears keyframes and restarts the timeline', () => {

@@ -1,6 +1,6 @@
 /** biome-ignore-all format: This directive is preserved in the generated declaration. */
 /**
- * Declarations for the `marker-system` addon (contract v5).
+ * Declarations for the `marker-system` addon (contract v7).
  *
  * Self-contained on purpose: no imports from `@cybermp/*-types`, so the same
  * file compiles against the official and the community type sets. The addon
@@ -27,7 +27,7 @@ export type MarkerSurface = 1 | 2 | 4 | 5 | 6 | 7;
 export interface MarkerSystem {
     /** Reports whether the registry is available and, if so, its marker counts and last map zoom. */
     Probe(): string;
-    /** Returns the bridge contract version (currently `5`). */
+    /** Returns the bridge contract version (currently `7`). */
     GetVersion(): number;
     /**
      * Prepares a marker for `Commit`. Reusing an ID clears its keyframes and resets the animation clock.
@@ -47,7 +47,7 @@ export interface MarkerSystem {
      * @param id ID passed to `Begin`.
      * @param scale Size multiplier. Values at or below `0` fall back to `1`.
      * @param rotation Angle in radians.
-     * @param distance Visibility range in metres, in the 3D world only. Values at or below `0` are unlimited.
+     * @param distance Visibility radius in metres in the 3D world. Values at or below `0` are unlimited. Use {@link MarkerSystem.Distance | Distance} to limit the map separately.
      * @param zoomMin Inclusive lower map zoom bound. Use `-1` for no lower bound.
      * @param zoomMax Inclusive upper map zoom bound. Use `-1` for no upper bound.
      * @param surfaceMask Integer mask from `1` to `7` (see {@link MarkerSurface}). A change takes effect on `Commit` and triggers re-registration. Distance, zoom and `SetVisible` still apply.
@@ -55,6 +55,14 @@ export interface MarkerSystem {
      * @returns `false` if the registry is unavailable, the ID is unknown, or the mask received by the bridge is out of range.
      */
     Style(id: string, scale: number, rotation: number, distance: number, zoomMin: number, zoomMax: number, surfaceMask: number, durationMs: number): boolean;
+    /**
+     * Sets the visibility radius in metres per surface group.
+     * @param id ID passed to `Begin`.
+     * @param world 3D world radius. Values at or below `0` are unlimited.
+     * @param map World map and minimap radius. Values at or below `0` are unlimited.
+     * @returns `false` if the registry is unavailable or the ID is unknown.
+     */
+    Distance(id: string, world: number, map: number): boolean;
     /**
      * Sets the loop and occlusion options.
      * @param id ID passed to `Begin`.

@@ -6,13 +6,13 @@ public class MarkerSystem extends IScriptable {
   public static func Probe() -> String {
     let system = MarkerRegistry.Get();
     if !IsDefined(system) {
-      return "markers v5 loaded (no system)";
+      return "markers v7 loaded (no system)";
     };
-    return "markers v5 loaded; " + system.Describe();
+    return "markers v7 loaded; " + system.Describe();
   }
 
   public static func GetVersion() -> Int32 {
-    return 5;
+    return 7;
   }
 
   public static func Begin(id: String, title: String, description: String, icon: String, x: Float, y: Float, z: Float, color: String) -> Bool {
@@ -29,6 +29,18 @@ public class MarkerSystem extends IScriptable {
       return false;
     };
     return system.StyleMarker(id, scale, rotation, distance, zoomMin, zoomMax, surfaceMask, durationMs);
+  }
+
+  /**
+   * Sets the visibility radius in metres for the 3D world and for the map
+   * (world map and minimap); `0` means no limit on that surface.
+   */
+  public static func Distance(id: String, world: Float, map: Float) -> Bool {
+    let system = MarkerRegistry.Get();
+    if !IsDefined(system) {
+      return false;
+    };
+    return system.SetMarkerDistance(id, world, map);
   }
 
   public static func Flags(id: String, loop: Bool, throughWalls: Bool) -> Bool {

@@ -1,4 +1,14 @@
 public class MarkersPatchesUtil extends IScriptable {
+  /** Player world position; false while there is no local player yet. */
+  public static func PlayerPosition(out position: Vector4) -> Bool {
+    let player: ref<GameObject> = GameInstance.GetPlayerSystem(GetGameInstance()).GetLocalPlayerMainGameObject();
+    if !IsDefined(player) {
+      return false;
+    };
+    position = player.GetWorldPosition();
+    return true;
+  }
+
   public static func DataFor(mappin: ref<IMappin>) -> ref<MarkersMappinData> {
     if !IsDefined(mappin) {
       return null;
@@ -67,13 +77,16 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
   icon.SetRotation(sampledRotation * 57.2957795);
 }
 
-/** Zoom state for the world map, re-applied from the tick. */
+/** Zoom and distance state for the world map, re-applied from the tick. */
 @addMethod(BaseWorldMapMappinController)
 public func ApplyZoomFlags(data: ref<MarkersMappinData>) -> Void {
   let system = MarkerRegistry.Get();
   let visible: Bool = true;
   if IsDefined(system) && system.HasZoomRange(data) {
     visible = system.IsZoomVisible(data);
+  };
+  if visible {
+    visible = this.WithinMapDistance(data);
   };
   if Equals(data.lastZoomVisible, visible) {
     return;
@@ -85,15 +98,36 @@ public func ApplyZoomFlags(data: ref<MarkersMappinData>) -> Void {
   this.PlayHideShowAnim();
 }
 
+/** 3D range of the marker: `distance <= 0` means no limit. */
+@addMethod(BaseMappinBaseController)
+protected func WithinWorldDistance(data: ref<MarkersMappinData>) -> Bool {
+  if data.distance <= 0.0 {
+    return true;
+  };
+  let position: Vector4;
+  if !MarkersPatchesUtil.PlayerPosition(position) {
+    return true;
+  };
+  return data.IsWithinDistance(position);
+}
+
+/** World map and minimap range of the marker: `mapDistance <= 0` means no limit. */
+@addMethod(BaseMappinBaseController)
+protected func WithinMapDistance(data: ref<MarkersMappinData>) -> Bool {
+  if data.mapDistance <= 0.0 {
+    return true;
+  };
+  let position: Vector4;
+  if !MarkersPatchesUtil.PlayerPosition(position) {
+    return true;
+  };
+  return data.IsWithinMapDistance(position);
+}
+
 /** Hides the marker in 3D once the player is outside its range. */
 @addMethod(QuestMappinController)
 protected func ApplyDistanceVisibility(data: ref<MarkersMappinData>) -> Void {
-  let game: GameInstance = GetGameInstance();
-  let player: ref<GameObject> = GameInstance.GetPlayerSystem(game).GetLocalPlayerMainGameObject();
-  if !IsDefined(player) {
-    return;
-  };
-  inkWidgetRef.SetVisible(this.iconWidget, data.IsWithinDistance(player.GetWorldPosition()));
+  inkWidgetRef.SetVisible(this.iconWidget, this.WithinWorldDistance(data));
 }
 
 @addMethod(BaseMappinBaseController)
@@ -163,6 +197,12 @@ private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out int
   };
   let system = MarkerRegistry.Get();
   if IsDefined(system) && system.HasZoomRange(data) && !system.IsZoomVisible(data) {
+    opacity = 0.0;
+    interactive = false;
+    this.isVisibleInFilterAndZoom = false;
+    return;
+  };
+  if !this.WithinMapDistance(data) {
     opacity = 0.0;
     interactive = false;
     this.isVisibleInFilterAndZoom = false;
@@ -259,7 +299,7 @@ protected func Update() -> Void {
     if IsDefined(custom) {
       this.ApplyMarkersView(custom);
       this.SetEffectAreaRadius(0.00);
-      this.SetForceHide(false);
+      this.SetForceHide(!this.WithinMapDistance(custom));
       this.ApplyMarkerSurface(custom);
       return;
     };
@@ -303,6 +343,7 @@ protected func Update() -> Void {
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
     this.ApplyMarkersView(data);
+    this.SetForceHide(!this.WithinMapDistance(data));
   };
 }
 

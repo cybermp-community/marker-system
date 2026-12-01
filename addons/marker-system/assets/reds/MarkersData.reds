@@ -17,6 +17,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let scale: Float;
   public let rotation: Float;
   public let distance: Float;
+  public let mapDistance: Float;
   public let zoomMin: Float;
   public let zoomMax: Float;
   public let surfaceMask: Int32;
@@ -51,6 +52,14 @@ public class MarkersMappinData extends GameplayRoleMappinData {
       return true;
     };
     return Vector4.Distance(this.position, player) <= this.distance;
+  }
+
+  /** True when the marker is inside its map range (`mapDistance <= 0` = no limit). */
+  public func IsWithinMapDistance(player: Vector4) -> Bool {
+    if this.mapDistance <= 0.0 {
+      return true;
+    };
+    return Vector4.Distance(this.position, player) <= this.mapDistance;
   }
 
   /** Uses the base style when there are no keys or no positive duration. */

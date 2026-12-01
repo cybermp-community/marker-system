@@ -29,18 +29,22 @@ function addMarker(x: number, y: number, z: number) {
 }
 ```
 
-The marker appears at those coordinates. In 3D, its default visibility range is
-100 metres. Hover over it on the world map to see its title.
+The marker appears at those coordinates on every surface, with no distance
+limit. Hover over it on the world map to see its title.
 
 For TypeScript, import `MarkerSystem` from `@cybermp-community/marker-system` and
 add `MarkerSystem?: MarkerSystem` to `mp.game` in your client's `global.d.ts`.
 
 ## Marker options
 
-- Use `Style` before `Commit` to set the scale, rotation in radians, 3D range in
-  metres, world-map zoom bounds, and animation duration in milliseconds. Use `0`
-  for unlimited 3D range and `-1` for an open zoom bound. Smaller zoom values mean
-  a closer view.
+- Use `Style` before `Commit` to set the scale, rotation in radians, 3D visibility
+  radius in metres, world-map zoom bounds, and animation duration in milliseconds.
+  Use `0` for no limit (the default) and `-1` for an open zoom bound. Smaller zoom
+  values mean a closer view.
+- Use `Distance` to limit the map separately: `Distance(id, world, map)` sets the
+  3D radius and the world-map/minimap radius independently, each in metres, with
+  `0` for no limit on that surface. Past the radius the marker is hidden and, on
+  the map, cannot be selected.
 - Pass `surfaceMask` to `Style` to choose where the marker draws: `1` for the 3D
   world, `2` for the world map, `4` for the minimap. Combine them with `|` (`3`,
   `5`, `6`, and `7` for all three), which is also the default for a marker that

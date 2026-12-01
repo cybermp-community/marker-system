@@ -78,6 +78,7 @@ interface DemoMarker {
   z: number;
   color: string;
   distance?: number;
+  mapDistance?: number;
   zoom?: { min: number; max: number };
   surfaceMask?: number;
   useDefaultStyle?: boolean;
@@ -165,14 +166,28 @@ const animationMarkers: DemoMarker[] = [
 const probeMarkers: DemoMarker[] = [
   {
     id: 'probe-distance',
-    title: 'Within 30 m',
-    description: 'distance 30: in 3D only while the player is close',
+    title: '3D within 30 m',
+    description: 'distance 30: hidden in 3D past 30 m, still drawn on the map',
     icon: 'danger',
     x: ANCHOR.x - GRID_STEP,
     y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
     color: '#ff00ff',
     distance: 30,
+    keys: [],
+    durationMs: 0,
+    throughWalls: true,
+  },
+  {
+    id: 'probe-map',
+    title: 'Map within 30 m',
+    description: 'mapDistance 30: hidden on map and minimap past 30 m, still drawn in 3D',
+    icon: 'danger',
+    x: ANCHOR.x - GRID_STEP * 2,
+    y: ANCHOR.y + GRID_STEP * 2,
+    z: ANCHOR.z,
+    color: '#00ff00',
+    mapDistance: 30,
     keys: [],
     durationMs: 0,
     throughWalls: true,
@@ -276,6 +291,13 @@ function register(bridge: MarkerSystem, marker: DemoMarker): void {
     rejected('Style');
     return;
   }
+  if (
+    (marker.distance !== undefined || marker.mapDistance !== undefined) &&
+    !bridge.Distance(id, marker.distance ?? 0, marker.mapDistance ?? 0)
+  ) {
+    rejected('Distance');
+    return;
+  }
   if (!bridge.Flags(id, marker.loop ?? true, marker.throughWalls ?? true)) {
     rejected('Flags');
     return;
@@ -300,8 +322,8 @@ function register(bridge: MarkerSystem, marker: DemoMarker): void {
 function spawn(bridge: MarkerSystem): void {
   const version = bridge.GetVersion();
   console.log(`[markers-demo] version ${version}, ${bridge.Probe()}`);
-  if (version !== 5) {
-    console.warn('[markers-demo] expected MarkerSystem v5; skipping demo');
+  if (version !== 7) {
+    console.warn('[markers-demo] expected MarkerSystem v7; skipping demo');
     return;
   }
   for (const [index, marker] of markers.entries()) {
