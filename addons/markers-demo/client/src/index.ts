@@ -2,13 +2,17 @@
  * Test driver for the markers addon. It does not import `markers`: every call
  * goes through `mp.game.MarkersBridge`, which is the public contract.
  *
- * The points are the Heywood capture points from the old gamemode config, so
- * the world map is inspected at a place that is actually on the map.
+ * Two groups: every texture part the old capture points used, spread 25 m
+ * apart so they do not clump on the world map, and the five Heywood capture
+ * points themselves.
  */
-const POINT_1 = { x: -1907.05, y: -986.437, z: 8.6 };
+const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
+
+/** Texture parts the old capture points used, from mappin_icons.inkatlas. */
+const CAPTURE_ICONS = ['apartment', 'dynamic_event', 'wait', 'outpost', 'Hit', 'Allow', 'BackOut'];
 
 const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
-  { id: 'pt-glen-1', ...POINT_1 },
+  { id: 'pt-glen-1', x: -1907.05, y: -986.437, z: 8.6 },
   { id: 'pt-glen-2', x: -1793.944, y: -1283.508, z: 22.9 },
   { id: 'pt-glen-3', x: -1503.666, y: -1090.189, z: 9.4 },
   { id: 'pt-glen-4', x: -1720.856, y: -364.657, z: -10.9 },
@@ -17,26 +21,9 @@ const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
 
 const POINT_COLORS = [0xff00ffff, 0xffff0000, 0xff00ff00, 0xff0000ff, 0xffff8000];
 
-// Teleport to the first capture point after the markers are in, so the 3D and
-// minimap surfaces can be checked where the map is inspected.
+// Teleport to the anchor after the markers are in, so the 3D and minimap
+// surfaces can be checked where the map is inspected.
 const ENABLE_SPAWN = true;
-
-/**
- * The demo drives animation the way the old project did: a timer picks the
- * value and `Paint` writes it; REDscript refreshes every bound controller.
- * `markers` itself keeps no timer for direct bridge callers.
- */
-function startAnimation(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
-  const start = Date.now();
-  setInterval(() => {
-    const now = Date.now() - start;
-    const pulse = 1 + 0.5 * (1 - Math.cos((2 * Math.PI * now) / 1200));
-    bridge.Paint('fx-pulse', 0xffff0000, pulse, 0);
-    bridge.Paint('fx-spin', 0xff00ff00, 1, (2 * Math.PI * (now % 4000)) / 4000);
-    const blinkOn = Math.floor(now / 500) % 2 === 0;
-    bridge.Paint('fx-blink', blinkOn ? 0xff0000ff : 0xffffff00, 1, 0);
-  }, 100);
-}
 
 const ICON = 'apartment';
 const SURFACE_MASK = 7;
@@ -53,6 +40,7 @@ interface DemoMarker {
   id: string;
   title: string;
   description?: string;
+  icon: string;
   x: number;
   y: number;
   z: number;
@@ -66,81 +54,92 @@ interface DemoMarker {
   throughWalls?: boolean;
 }
 
+/** One marker per capture-point texture part, 25 m apart along the street. */
+const iconMarkers: DemoMarker[] = CAPTURE_ICONS.map((icon, index) => ({
+  id: `icon-${icon}`,
+  title: icon,
+  description: `texture part: ${icon}`,
+  icon,
+  x: ANCHOR.x + 25 * index,
+  y: ANCHOR.y,
+  z: ANCHOR.z,
+  color: POINT_COLORS[index % POINT_COLORS.length] ?? 0xffffffff,
+  keys: [],
+  durationMs: 0,
+  throughWalls: true,
+}));
+
+/** Animation checks, a second row 25 m behind the icons. */
+const animationMarkers: DemoMarker[] = [
+  {
+    id: 'fx-pulse',
+    title: 'Pulse',
+    icon: 'outpost',
+    x: ANCHOR.x,
+    y: ANCHOR.y + 25,
+    z: ANCHOR.z,
+    color: 0xffff0000,
+    durationMs: 1200,
+    keys: [],
+    throughWalls: true,
+  },
+  {
+    id: 'fx-blink',
+    title: 'Blink',
+    description: 'blue <-> yellow every 500 ms',
+    icon: 'dynamic_event',
+    x: ANCHOR.x + 25,
+    y: ANCHOR.y + 25,
+    z: ANCHOR.z,
+    color: 0xff0000ff,
+    durationMs: 2000,
+    keys: [],
+    throughWalls: true,
+  },
+  {
+    id: 'fx-near',
+    title: 'Near only',
+    icon: 'wait',
+    x: ANCHOR.x + 50,
+    y: ANCHOR.y + 25,
+    z: ANCHOR.z,
+    color: 0xffffffff,
+    distance: 30,
+    keys: [],
+    durationMs: 0,
+    throughWalls: true,
+  },
+  {
+    id: 'fx-zoomed',
+    title: 'Zoom 2..4',
+    icon: 'Hit',
+    x: ANCHOR.x + 75,
+    y: ANCHOR.y + 25,
+    z: ANCHOR.z,
+    color: 0xff8000ff,
+    zoom: { min: 2, max: 4 },
+    keys: [],
+    durationMs: 0,
+    throughWalls: true,
+  },
+];
+
 const markers: DemoMarker[] = [
+  ...iconMarkers,
+  ...animationMarkers,
   ...POINT_COORDS.map((point, index) => ({
     id: point.id,
     title: `Point ${index + 1}`,
     description: index === 0 ? 'First capture point' : undefined,
+    icon: CAPTURE_ICONS[index % CAPTURE_ICONS.length] ?? ICON,
     x: point.x,
     y: point.y,
     z: point.z,
     color: POINT_COLORS[index] ?? 0xffffffff,
     keys: [],
     durationMs: 0,
+    throughWalls: true,
   })),
-  {
-    id: 'fx-pulse',
-    title: 'Pulse',
-    x: POINT_1.x + 3,
-    y: POINT_1.y,
-    z: POINT_1.z,
-    color: 0xffff0000,
-    keys: [
-      { at: 0, scale: 1 },
-      { at: 0.5, scale: 2, easing: 3 },
-      { at: 1, scale: 1, easing: 3 },
-    ],
-    durationMs: 1200,
-  },
-  {
-    id: 'fx-spin',
-    title: 'Spin',
-    x: POINT_1.x + 6,
-    y: POINT_1.y,
-    z: POINT_1.z,
-    color: 0xff00ff00,
-    keys: [
-      { at: 0, rotation: 0 },
-      { at: 1, rotation: 6.2831853 },
-    ],
-    durationMs: 4000,
-  },
-  {
-    id: 'fx-blink',
-    title: 'Blink',
-    x: POINT_1.x + 9,
-    y: POINT_1.y,
-    z: POINT_1.z,
-    color: 0xff0000ff,
-    keys: [
-      { at: 0, color: 0xff0000ff },
-      { at: 0.5, color: 0xffffff00, easing: 3 },
-      { at: 1, color: 0xff0000ff, easing: 3 },
-    ],
-    durationMs: 2000,
-  },
-  {
-    id: 'fx-near',
-    title: 'Near only',
-    x: POINT_1.x + 12,
-    y: POINT_1.y,
-    z: POINT_1.z,
-    color: 0xffffffff,
-    distance: 30,
-    keys: [],
-    durationMs: 0,
-  },
-  {
-    id: 'fx-zoomed',
-    title: 'Zoom 2..4',
-    x: POINT_1.x + 15,
-    y: POINT_1.y,
-    z: POINT_1.z,
-    color: 0xff8000ff,
-    zoom: { min: 2, max: 4 },
-    keys: [],
-    durationMs: 0,
-  },
 ];
 
 function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: DemoMarker): void {
@@ -149,7 +148,7 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     marker.id,
     marker.title,
     marker.description ?? '',
-    ICON,
+    marker.icon,
     marker.x,
     marker.y,
     marker.z,
@@ -171,6 +170,20 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
 }
 
 /**
+ * The demo drives animation the way the old project did: a timer picks the
+ * value and `Paint` writes it; REDscript refreshes every bound controller.
+ */
+function startAnimation(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
+  const start = Date.now();
+  setInterval(() => {
+    const now = Date.now() - start;
+    const pulse = 1 + 0.5 * (1 - Math.cos((2 * Math.PI * now) / 1200));
+    bridge.Paint('fx-pulse', 0xffff0000, pulse, 0);
+    bridge.Paint('fx-blink', Math.floor(now / 500) % 2 === 0 ? 0xff0000ff : 0xffffff00, 1, 0);
+  }, 100);
+}
+
+/**
  * Registers the markers one by one, 1.5s apart and each logged before it goes
  * in, so a crash names the marker. The teleport runs last: the markers are
  * already in and the console has their status before the client can die.
@@ -189,17 +202,15 @@ function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
   }
 
   if (!ENABLE_SPAWN) return;
-  const first = POINT_COORDS[0];
-  if (!first) return;
   setTimeout(
     () => {
       let moved = false;
       try {
-        moved = mp.local.spawnPlayer(POINT_1.x, POINT_1.y, POINT_1.z + 1, 0);
+        moved = mp.local.spawnPlayer(ANCHOR.x, ANCHOR.y, ANCHOR.z + 1, 0);
       } catch (error) {
         console.log('[markers-demo] spawnPlayer threw:', String(error));
       }
-      console.log('[markers-demo] teleported to point 1:', moved);
+      console.log('[markers-demo] teleported to the anchor:', moved);
     },
     1500 * markers.length + 3000,
   );
