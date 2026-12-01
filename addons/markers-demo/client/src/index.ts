@@ -152,8 +152,59 @@ const animationMarkers: DemoMarker[] = [
   },
 ];
 
+/**
+ * Kept away from the grid so they do not clutter it: a control marker with no
+ * limits next to the two range limits the addon supports.
+ */
+const VISTA = { x: -894.576, y: -338.96, z: 16.0 };
+
+const rangeMarkers: DemoMarker[] = [
+  {
+    id: 'range-control',
+    title: 'No limit',
+    description: 'control: always visible',
+    icon: 'apartment',
+    x: VISTA.x,
+    y: VISTA.y,
+    z: VISTA.z,
+    color: '#ffffff',
+    keys: [],
+    durationMs: 0,
+    throughWalls: true,
+  },
+  {
+    id: 'range-near',
+    title: 'Within 30 m',
+    description: 'distance 30',
+    icon: 'danger',
+    x: VISTA.x + GRID_STEP,
+    y: VISTA.y,
+    z: VISTA.z,
+    color: '#ff0000',
+    distance: 30,
+    keys: [],
+    durationMs: 0,
+    throughWalls: true,
+  },
+  {
+    id: 'range-zoom',
+    title: 'Zoom 2..4',
+    description: 'world map only',
+    icon: 'asterix',
+    x: VISTA.x + GRID_STEP * 2,
+    y: VISTA.y,
+    z: VISTA.z,
+    color: '#00ffff',
+    zoom: { min: 2, max: 4 },
+    keys: [],
+    durationMs: 0,
+    throughWalls: true,
+  },
+];
+
 const markers: DemoMarker[] = [
   ...iconMarkers,
+  ...rangeMarkers,
   ...animationMarkers,
   ...POINT_COORDS.map((point, index) => ({
     id: point.id,
