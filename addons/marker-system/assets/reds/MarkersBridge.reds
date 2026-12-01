@@ -49,6 +49,14 @@ public class MarkersBridge extends IScriptable {
     return system.CommitMarker(id);
   }
 
+  public static func Paint(id: String, color: Uint32, scale: Float, rotation: Float) -> Bool {
+    let system = MarkersSystem.Get();
+    if !IsDefined(system) {
+      return false;
+    };
+    return system.PaintMarker(id, color, scale, rotation);
+  }
+
   public static func SetKey(id: String, index: Int32, at: Float, color: Uint32, scale: Float, rotation: Float, easing: Int32) -> Void {
     let system = MarkersSystem.Get();
     if !IsDefined(system) {

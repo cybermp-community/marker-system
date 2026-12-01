@@ -181,6 +181,18 @@ public class MarkersSystem extends ScriptableSystem {
   }
 
 
+  public func PaintMarker(id: String, color: Uint32, scale: Float, rotation: Float) -> Bool {
+    let record: ref<MarkersRecord> = this.FindRecord(id);
+    if !IsDefined(record) {
+      return false;
+    };
+    record.data.color = color;
+    record.data.scale = scale;
+    record.data.rotation = rotation;
+    record.data.Refresh();
+    return true;
+  }
+
   public func SetZoomLevel(level: Int32) -> Void {
     this.zoomLevel = level;
     this.hasZoom = true;
@@ -304,7 +316,7 @@ public class MarkersSystem extends ScriptableSystem {
 
   private func Register(id: String, position: Vector4, data: ref<MarkersMappinData>) -> NewMappinID {
     let info: MappinData;
-    info.mappinType = MarkersSystem.MappinTypeFor(data.surfaceMask);
+    info.mappinType = MarkersSystem.MappinTypeFor();
     info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
     info.active = data.visible;
     info.visibleThroughWalls = data.m_visibleThroughWalls;
@@ -313,15 +325,12 @@ public class MarkersSystem extends ScriptableSystem {
     return this.m_mappinSystem.RegisterMappin(info, position);
   }
 
-  private static func MappinTypeFor(mask: Int32) -> TweakDBID {
-    switch mask {
-      case 1: return t"Mappins.MarkersMappin1";
-      case 2: return t"Mappins.MarkersMappin2";
-      case 3: return t"Mappins.MarkersMappin3";
-      case 4: return t"Mappins.MarkersMappin4";
-      case 5: return t"Mappins.MarkersMappin5";
-      case 6: return t"Mappins.MarkersMappin6";
-      default: return t"Mappins.MarkersMappin7";
-    };
+  /**
+   * One definition for every marker, the way the mod that worked did it: a
+   * variant maps to a single definition, and seven definitions on one variant
+   * stop the world-map filter group from resolving.
+   */
+  private static func MappinTypeFor() -> TweakDBID {
+    return t"Mappins.MarkersMappinDefinition";
   }
 }

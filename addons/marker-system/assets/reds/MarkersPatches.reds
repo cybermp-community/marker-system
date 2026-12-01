@@ -17,6 +17,7 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
   if !IsDefined(icon) {
     return;
   };
+  data.Bind(this);
   let value: MarkersValue = system.ValueAt(data);
   inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
   inkImageRef.SetTexturePart(this.iconWidget, data.icon);

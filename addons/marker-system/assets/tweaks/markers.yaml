@@ -17,71 +17,17 @@ WorldMap.MarkersFilterGroup:
 WorldMap.WorldMapCustomFiltersList.list:
   - !append-once WorldMap.MarkersFilterGroup
 
+Mappins.MarkersMappinDefinition:
+  $type: gamedataMappinDefinition_Record
+  showInWorld: True
+  showOnMap: True
+  showOnMinimap: True
+  visibilityRange: 0
+  possibleVariants:
+    - Mappins.MarkersVariant
+
 WorldMappinUIProfile.Markers:
   $base: WorldMappinUIProfile.Quest
-
-Mappins.MarkersMappin1:
-  $type: gamedataMappinDefinition_Record
-  showInWorld: True
-  showOnMap: False
-  showOnMinimap: False
-  visibilityRange: 0
-  possibleVariants:
-    - Mappins.MarkersVariant
-
-Mappins.MarkersMappin2:
-  $type: gamedataMappinDefinition_Record
-  showInWorld: False
-  showOnMap: True
-  showOnMinimap: False
-  visibilityRange: 0
-  possibleVariants:
-    - Mappins.MarkersVariant
-
-Mappins.MarkersMappin3:
-  $type: gamedataMappinDefinition_Record
-  showInWorld: True
-  showOnMap: True
-  showOnMinimap: False
-  visibilityRange: 0
-  possibleVariants:
-    - Mappins.MarkersVariant
-
-Mappins.MarkersMappin4:
-  $type: gamedataMappinDefinition_Record
-  showInWorld: False
-  showOnMap: False
-  showOnMinimap: True
-  visibilityRange: 0
-  possibleVariants:
-    - Mappins.MarkersVariant
-
-Mappins.MarkersMappin5:
-  $type: gamedataMappinDefinition_Record
-  showInWorld: True
-  showOnMap: False
-  showOnMinimap: True
-  visibilityRange: 0
-  possibleVariants:
-    - Mappins.MarkersVariant
-
-Mappins.MarkersMappin6:
-  $type: gamedataMappinDefinition_Record
-  showInWorld: False
-  showOnMap: True
-  showOnMinimap: True
-  visibilityRange: 0
-  possibleVariants:
-    - Mappins.MarkersVariant
-
-Mappins.MarkersMappin7:
-  $type: gamedataMappinDefinition_Record
-  showInWorld: True
-  showOnMap: True
-  showOnMinimap: True
-  visibilityRange: 0
-  possibleVariants:
-    - Mappins.MarkersVariant
 
 WorldMap.ZoomLevelImportant.mappinFilterGroups:
   - !append-once WorldMap.MarkersFilterGroup

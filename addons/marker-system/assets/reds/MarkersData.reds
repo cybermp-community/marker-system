@@ -31,6 +31,39 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let loop: Bool;
   public let startedAt: Float;
   public let keys: array<MarkersKeyframe>;
+  private let views: array<wref<BaseMappinBaseController>>;
+
+  public func Bind(view: ref<BaseMappinBaseController>) -> Void {
+    let index: Int32 = 0;
+    while index < ArraySize(this.views) {
+      if this.views[index] == view {
+        return;
+      };
+      index = index + 1;
+    };
+    ArrayPush(this.views, view);
+  }
+
+  /** Re-applies the marker's look to every controller currently showing it. */
+  public func Refresh() -> Void {
+    let index: Int32 = ArraySize(this.views) - 1;
+    let view: ref<BaseMappinBaseController>;
+    let mappin: wref<IMappin>;
+    while index >= 0 {
+      view = this.views[index];
+      if !IsDefined(view) {
+        ArrayErase(this.views, index);
+      } else {
+        mappin = view.GetMappin();
+        if !IsDefined(mappin) || (mappin.GetScriptData() as MarkersMappinData) != this {
+          ArrayErase(this.views, index);
+        } else {
+          view.ApplyMarkersView(this);
+        };
+      };
+      index = index - 1;
+    };
+  }
 }
 
 public class MarkersRecord {

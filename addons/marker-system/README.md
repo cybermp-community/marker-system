@@ -79,6 +79,8 @@ the same string id.
 
 - Icons come from the vanilla `mappin_icons.inkatlas`; there is no custom atlas.
 - The world-map zoom range only affects the world map, not the minimap or 3D.
+- `surfaces` is recorded but not yet enforced: one mappin definition serves all
+  three surfaces, because a filter group resolves one definition per variant.
 - `throughWalls` defaults to false; a marker inside a building is invisible in 3D
   until it is set.
   Until the map reports a zoom level, level 0 is assumed.

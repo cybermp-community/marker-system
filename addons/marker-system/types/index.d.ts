@@ -54,6 +54,9 @@ export interface MarkersBridge {
   /** Registers the mappin, or moves/re-registers it when the surfaces changed. */
   Commit(id: string): boolean;
 
+  /** Recolours, rescales or rotates a committed marker right now. */
+  Paint(id: string, color: number, scale: number, rotation: number): boolean;
+
   SetKey(
     id: string,
     index: number,

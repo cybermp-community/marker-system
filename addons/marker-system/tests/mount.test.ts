@@ -21,6 +21,10 @@ function fakeBridge() {
       calls.push('Commit');
       return true;
     },
+    Paint: () => {
+      calls.push('Paint');
+      return true;
+    },
     SetKey: () => calls.push('SetKey'),
     Remove: (id) => calls.push(`Remove:${id}`),
     SetVisible: () => calls.push('SetVisible'),

@@ -1,4 +1,11 @@
-import { type MarkerSpec, type NormalizedMarker, normalizeSpec } from 'gangwar-markers-shared';
+import {
+  type MarkerSpec,
+  type NormalizedMarker,
+  normalizeSpec,
+  phaseOf,
+  resolveAt,
+  type SampledValues,
+} from 'gangwar-markers-shared';
 
 /**
  * The REDscript bridge, as this addon calls it. Every method stays at eight
@@ -27,6 +34,8 @@ export interface MarkersBridgePort {
     durationMs: number,
   ): boolean;
   Flags(id: string, loop: boolean, keyCount: number, throughWalls: boolean): boolean;
+  /** Recolours/rescales/resizes an already-committed marker right now. */
+  Paint(id: string, color: number, scale: number, rotation: number): boolean;
   Commit(id: string): boolean;
   SetKey(
     id: string,
@@ -49,11 +58,23 @@ export interface MarkersApi {
   remove(id: string): void;
   setVisible(id: string, visible: boolean): void;
   clear(): void;
+  /** Advances every animated marker; called by the timer the facade starts. */
+  tick(): void;
+  /** Stops the timer. */
+  dispose(): void;
+}
+
+export interface MarkersOptions {
+  now?: () => number;
+  /** 0 disables the timer, so a caller drives `tick()` itself. */
+  intervalMs?: number;
 }
 
 interface Entry {
   spec: MarkerSpec;
   norm: NormalizedMarker;
+  startedAt: number;
+  painted?: SampledValues;
 }
 
 /**
@@ -64,8 +85,10 @@ interface Entry {
 export function createMarkers(
   port: MarkersBridgePort,
   onWarning?: (warnings: string[]) => void,
+  options: MarkersOptions = {},
 ): MarkersApi {
   const entries = new Map<string, Entry>();
+  const now = options.now ?? (() => Date.now());
 
   function send(norm: NormalizedMarker): void {
     port.Begin(
@@ -101,16 +124,49 @@ export function createMarkers(
     norm.visible = previous?.norm.visible ?? true;
 
     if (previous && sameState(previous.norm, norm)) {
-      entries.set(spec.id, { spec, norm });
+      entries.set(spec.id, {
+        spec,
+        norm,
+        startedAt: previous.startedAt,
+        painted: previous.painted,
+      });
       return false;
     }
     if (norm.warnings.length > 0) onWarning?.(norm.warnings);
     send(norm);
-    entries.set(spec.id, { spec, norm });
+    entries.set(spec.id, { spec, norm, startedAt: now() });
     return true;
   }
 
+  function tick(): void {
+    const at = now();
+    for (const [id, entry] of entries) {
+      if (entry.norm.keys.length === 0) continue;
+      const value = resolveAt(entry.norm, phaseOf(entry.norm, at - entry.startedAt));
+      const previous = entry.painted;
+      if (
+        previous &&
+        previous.color === value.color &&
+        previous.scale === value.scale &&
+        previous.rotation === value.rotation
+      ) {
+        continue;
+      }
+      entry.painted = value;
+      port.Paint(id, value.color, value.scale, value.rotation);
+    }
+  }
+
+  const timer = options.intervalMs === 0 ? undefined : setInterval(tick, options.intervalMs ?? 100);
+  // Node keeps the process alive for a pending interval; the game runtime has
+  // no unref, so it is optional.
+  (timer as { unref?: () => void } | undefined)?.unref?.();
+
   return {
+    tick,
+    dispose() {
+      if (timer !== undefined) clearInterval(timer);
+    },
     upsert(spec) {
       return commit(spec);
     },

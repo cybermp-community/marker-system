@@ -1,4 +1,4 @@
-export { parseColor, unpackColor } from './color.ts';
+export { lerpColor, packColor, parseColor, unpackColor } from './color.ts';
 export { easingValue } from './easing.ts';
 export type { MarkersBridge } from './reds.ts';
 export {
@@ -20,3 +20,4 @@ export {
   type Timeline,
   UNBOUNDED_ZOOM,
 } from './spec.ts';
+export { phaseOf, resolveAt, type SampledValues } from './timeline.ts';
