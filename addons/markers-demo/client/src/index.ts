@@ -134,18 +134,18 @@ const animationMarkers: DemoMarker[] = [
   },
   {
     id: 'fx-fade',
-    title: 'Fade in',
-    description: 'one-shot, step easing',
+    title: 'Fade',
+    description: 'dark <-> bright, in-out easing',
     icon: 'wait',
     x: ANCHOR.x + GRID_STEP * 2,
     y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
     color: '#ffffff',
     durationMs: 3000,
-    loop: false,
     keys: [
-      { at: 0, color: '#333333', scale: 0.6, easing: 3 },
-      { at: 1, color: '#ffffff', scale: 1.4, easing: 3 },
+      { at: 0, color: '#332200', scale: 0.8, easing: 3 },
+      { at: 0.5, color: '#ffffff', scale: 1.4, easing: 3 },
+      { at: 1, color: '#332200', scale: 0.8, easing: 3 },
     ],
     throughWalls: true,
   },
@@ -234,6 +234,11 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
 function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
   for (const [index, marker] of markers.entries()) {
+    if (marker.id.startsWith('part-')) {
+      const row = Math.floor(index / GRID_COLUMNS) + 1;
+      const column = (index % GRID_COLUMNS) + 1;
+      console.log(`[markers-demo] grid ${row},${column} = ${marker.title}`);
+    }
     setTimeout(() => {
       try {
         register(bridge, marker);

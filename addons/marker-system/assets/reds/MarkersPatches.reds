@@ -72,6 +72,19 @@ protected func UpdateIcon() -> Void {
   };
 }
 
+/**
+ * The map fades unselected mappins; ours stay at full opacity so a fresh marker
+ * reads the same whether or not the player hovers it.
+ */
+@wrapMethod(BaseWorldMapMappinController)
+private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out interactive: Bool) -> Void {
+  wrappedMethod(opacity, interactive);
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) {
+    opacity = 1.0;
+  };
+}
+
 @wrapMethod(WorldMapMenuGameController)
 protected cb func OnZoomLevelChanged(oldLevel: Int32, newLevel: Int32) -> Bool {
   let system = MarkersSystem.Get();
