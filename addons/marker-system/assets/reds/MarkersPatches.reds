@@ -37,13 +37,20 @@ protected func ApplyMarkersTint(data: ref<MarkersMappinData>) -> Void {
 
 
 /** First bind, before any tick arrives. */
+/**
+ * 3D icons: the vanilla body re-applies the TweakDB icon, so for our markers it
+ * is skipped entirely — that is what the mod does, and the only way the atlas
+ * part survives in 3D.
+ */
 @wrapMethod(GameplayMappinController)
 private func UpdateIcon() -> Void {
-  wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
+    inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
     this.ApplyMarkersView(data);
+    return;
   };
+  wrappedMethod();
 }
 
 @wrapMethod(BaseWorldMapMappinController)
