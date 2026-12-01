@@ -75,7 +75,9 @@ rescales or rotates a live marker outside the timeline; `SetVisible` is separate
 
 ## Limits
 
-- Icons come from the vanilla `mappin_icons.inkatlas`; there is no custom atlas.
+- Icons come from the vanilla `mappin_icons.inkatlas`; `icon` is a _texture part
+  name_ (`apartment`, `dynamic_event`, `outpost`, `Hit`, `Allow`, `BackOut`, ...),
+  not a TweakDB icon id. There is no custom atlas and no `.archive`.
 - The world-map zoom range only affects the world map, not the minimap or 3D.
 - `surfaces` is recorded but not yet enforced: one mappin definition serves all
   three surfaces, because a filter group resolves one definition per variant.

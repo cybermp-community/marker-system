@@ -71,7 +71,7 @@ export interface NormalizedMarker {
 export const DEFAULT_COLOR = 0xffffffff;
 export const DEFAULT_SCALE = 1;
 export const DEFAULT_DISTANCE = 100;
-export const FALLBACK_ICON = 'MappinIcons.GenericDeviceMappin';
+export const FALLBACK_ICON = 'apartment';
 export const UNBOUNDED_ZOOM = -1;
 export const SURFACE_WORLD = 1;
 export const SURFACE_MAP = 2;
@@ -116,7 +116,7 @@ export function normalizeSpec(spec: MarkerSpec): NormalizedMarker {
   const rotation = spec.rotation ?? 0;
   let icon = spec.icon?.trim() ?? '';
   if (icon === '') {
-    warnings.push('icon is empty, using MappinIcons.GenericDeviceMappin');
+    warnings.push(`icon is empty, using ${FALLBACK_ICON}`);
     icon = FALLBACK_ICON;
   }
   const distance =

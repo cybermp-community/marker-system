@@ -23,9 +23,8 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
   let red: Float = MarkersColor.Red(data.color);
   let green: Float = MarkersColor.Green(data.color);
   let blue: Float = MarkersColor.Blue(data.color);
-  // Exactly what worked in the old project: texture part, tint, scale. The
-  // atlas swap and the rotation are left out — both crash the client when the
-  // world map builds its icons.
+  // Exactly what worked in the old project: atlas, texture part, tint, scale.
+  inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
   inkImageRef.SetTexturePart(this.iconWidget, data.icon);
   icon.UnbindProperty(n"tintColor");
   icon.SetTintColor(new HDRColor(red, green, blue, 1.0));

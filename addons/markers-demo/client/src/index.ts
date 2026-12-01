@@ -38,7 +38,7 @@ function startAnimation(bridge: NonNullable<typeof mp.game.MarkersBridge>): void
   }, 100);
 }
 
-const ICON = 'MappinIcons.GenericDeviceMappin';
+const ICON = 'apartment';
 const SURFACE_MASK = 7;
 
 interface DemoKey {

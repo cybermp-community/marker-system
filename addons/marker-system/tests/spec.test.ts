@@ -59,7 +59,7 @@ test('normalizeSpec keeps an empty timeline inert', () => {
 
 test('normalizeSpec substitutes a fallback icon when the icon is empty', () => {
   const n = normalizeSpec({ ...base, icon: '   ' });
-  assert.equal(n.icon, 'MappinIcons.GenericDeviceMappin');
+  assert.equal(n.icon, 'apartment');
   assert.equal(n.warnings.length, 1);
   assert.match(n.warnings[0], /icon/);
 });
