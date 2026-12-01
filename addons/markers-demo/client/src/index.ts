@@ -1,5 +1,3 @@
-import { MAPPIN_ICONS } from 'gangwar-markers-shared';
-
 /**
  * Test driver for the markers addon. Every call goes through
  * `mp.game.MarkersBridge`, which is the public contract.
@@ -8,7 +6,6 @@ import { MAPPIN_ICONS } from 'gangwar-markers-shared';
  * grid 25 m apart, plus the five Heywood capture points.
  */
 const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
-const GRID_COLUMNS = 6;
 const GRID_STEP = 25;
 
 const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
@@ -49,20 +46,35 @@ interface DemoMarker {
   textureId?: string;
 }
 
-/** One marker per TweakDB icon, laid out on a grid so none of them overlap. */
-const iconMarkers: DemoMarker[] = MAPPIN_ICONS.map((textureId, index) => ({
-  id: `icon-${textureId.replace('MappinIcons.', '')}`,
-  title: textureId,
-  description: textureId,
-  x: ANCHOR.x + GRID_STEP * (index % GRID_COLUMNS),
-  y: ANCHOR.y + GRID_STEP * Math.floor(index / GRID_COLUMNS),
-  z: ANCHOR.z,
-  color: POINT_COLORS[index % POINT_COLORS.length] ?? 0xffffffff,
-  keys: [],
-  durationMs: 0,
-  throughWalls: true,
-  textureId,
-}));
+/**
+ * Four icons, four markers each: the same icon repeats inside a group, so it
+ * can be compared across the world map, the minimap and 3D.
+ */
+const ICON_GROUPS = [
+  'MappinIcons.QuestMappin',
+  'MappinIcons.FastTravelMappin',
+  'MappinIcons.DropPointMappin',
+  'MappinIcons.NPCMappin',
+] as const;
+
+const GROUP_COLORS = [0xffff0000, 0xff00ff00, 0xff0000ff, 0xffffff00];
+const PER_GROUP = 4;
+
+const iconMarkers: DemoMarker[] = ICON_GROUPS.flatMap((textureId, group) =>
+  Array.from({ length: PER_GROUP }, (_, member) => ({
+    id: `g${group + 1}-${member + 1}`,
+    title: `${String.fromCharCode(65 + group)}${member + 1}`,
+    description: textureId,
+    x: ANCHOR.x + GRID_STEP * group,
+    y: ANCHOR.y - GRID_STEP * member,
+    z: ANCHOR.z,
+    color: GROUP_COLORS[group] ?? 0xffffffff,
+    keys: [],
+    durationMs: 0,
+    throughWalls: true,
+    textureId,
+  })),
+);
 
 /** Animation checks, one row behind the grid. */
 const animationMarkers: DemoMarker[] = [
@@ -71,7 +83,7 @@ const animationMarkers: DemoMarker[] = [
     title: 'Pulse',
     textureId: 'MappinIcons.QuestMappin',
     x: ANCHOR.x,
-    y: ANCHOR.y + GRID_STEP * 6,
+    y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
     color: 0xffff0000,
     durationMs: 1200,
@@ -84,7 +96,7 @@ const animationMarkers: DemoMarker[] = [
     description: 'blue <-> yellow every 500 ms',
     textureId: 'MappinIcons.DropPointMappin',
     x: ANCHOR.x + GRID_STEP,
-    y: ANCHOR.y + GRID_STEP * 6,
+    y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
     color: 0xff0000ff,
     durationMs: 2000,
@@ -96,7 +108,7 @@ const animationMarkers: DemoMarker[] = [
     title: 'Near only',
     textureId: 'MappinIcons.FastTravelMappin',
     x: ANCHOR.x + GRID_STEP * 2,
-    y: ANCHOR.y + GRID_STEP * 6,
+    y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
     color: 0xffffffff,
     distance: 30,
@@ -109,7 +121,7 @@ const animationMarkers: DemoMarker[] = [
     title: 'Zoom 2..4',
     textureId: 'MappinIcons.NPCMappin',
     x: ANCHOR.x + GRID_STEP * 3,
-    y: ANCHOR.y + GRID_STEP * 6,
+    y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
     color: 0xff8000ff,
     zoom: { min: 2, max: 4 },
