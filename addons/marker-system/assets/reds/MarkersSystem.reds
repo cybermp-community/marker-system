@@ -14,6 +14,8 @@ public class MarkersSystem extends ScriptableSystem {
   private let m_ticking: Bool;
 
   public let zoomLevel: Int32;
+  public let zoom: Float;
+  public let zoomSeen: Bool;
   public let hasZoom: Bool;
   public let zoomTotal: Int32;
 
@@ -56,7 +58,7 @@ public class MarkersSystem extends ScriptableSystem {
   public func Tick() -> Void {
     this.ScheduleTick();
     for record in this.m_records {
-      if (record.data.durationMs > 0.0 && ArraySize(record.data.keys) > 0) || record.data.distance > 0.0 || record.data.zoomMin >= 0 || record.data.zoomMax >= 0 {
+      if (record.data.durationMs > 0.0 && ArraySize(record.data.keys) > 0) || record.data.distance > 0.0 || record.data.zoomMin >= 0.0 || record.data.zoomMax >= 0.0 {
         record.data.Refresh();
       };
     };
@@ -96,8 +98,8 @@ public class MarkersSystem extends ScriptableSystem {
     data.scale = 1.0;
     data.rotation = 0.0;
     data.distance = 100.0;
-    data.zoomMin = -1;
-    data.zoomMax = -1;
+    data.zoomMin = -1.0;
+    data.zoomMax = -1.0;
     data.surfaceMask = 7;
     data.visible = true;
     data.position = position;
@@ -121,7 +123,7 @@ public class MarkersSystem extends ScriptableSystem {
     return true;
   }
 
-  public func StyleMarker(id: String, scale: Float, rotation: Float, distance: Float, zoomMin: Int32, zoomMax: Int32, surfaceMask: Int32, durationMs: Float) -> Bool {
+  public func StyleMarker(id: String, scale: Float, rotation: Float, distance: Float, zoomMin: Float, zoomMax: Float, surfaceMask: Int32, durationMs: Float) -> Bool {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if !IsDefined(record) {
       return false;
@@ -305,12 +307,14 @@ public class MarkersSystem extends ScriptableSystem {
         animated = animated + 1;
       };
     };
-    let zoom: String = this.hasZoom ? ToString(this.zoomLevel) + "/" + ToString(this.zoomTotal) : "?";
+    let zoom: String = this.zoomSeen ? ToString(this.zoomLevel) + "/" + ToString(this.zoomTotal) + "@" + ToString(this.zoom) : "?";
     return "rec=" + ToString(ArraySize(this.m_records)) + " keys=" + ToString(keys) + " timed=" + ToString(animated) + " zoom=" + zoom;
   }
 
-  public func SetZoomLevels(level: Int32, total: Int32) -> Void {
+  public func SetZoomLevels(level: Int32, total: Int32, zoom: Float) -> Void {
     this.zoomTotal = total;
+    this.zoom = zoom;
+    this.zoomSeen = true;
     this.SetZoomLevel(level);
   }
 
@@ -333,25 +337,26 @@ public class MarkersSystem extends ScriptableSystem {
     };
   }
 
+  /** Bounds are in the map's own zoom units (`GetCurrentZoom()`), not level steps. */
   public func IsZoomVisible(data: ref<MarkersMappinData>) -> Bool {
-    if data.zoomMin < 0 && data.zoomMax < 0 {
+    if data.zoomMin < 0.0 && data.zoomMax < 0.0 {
       return true;
     };
-    let level: Int32 = this.zoomLevel;
-    if !this.hasZoom {
-      level = 0;
-    };
-    if data.zoomMin >= 0 && level < data.zoomMin {
+    let zoom: Float = this.zoom;
+    if !this.zoomSeen {
       return false;
     };
-    if data.zoomMax >= 0 && level > data.zoomMax {
+    if data.zoomMin >= 0.0 && zoom < data.zoomMin {
+      return false;
+    };
+    if data.zoomMax >= 0.0 && zoom > data.zoomMax {
       return false;
     };
     return true;
   }
 
   public func HasZoomRange(data: ref<MarkersMappinData>) -> Bool {
-    return data.zoomMin >= 0 || data.zoomMax >= 0;
+    return data.zoomMin >= 0.0 || data.zoomMax >= 0.0;
   }
 
   public func FindRecord(id: String) -> ref<MarkersRecord> {

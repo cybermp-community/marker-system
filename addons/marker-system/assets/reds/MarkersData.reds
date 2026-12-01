@@ -17,8 +17,8 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let scale: Float;
   public let rotation: Float;
   public let distance: Float;
-  public let zoomMin: Int32;
-  public let zoomMax: Int32;
+  public let zoomMin: Float;
+  public let zoomMax: Float;
   public let surfaceMask: Int32;
   public let visible: Bool;
   public let position: Vector4;

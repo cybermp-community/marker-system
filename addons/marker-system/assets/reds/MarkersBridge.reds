@@ -28,7 +28,7 @@ public class MarkersBridge extends IScriptable {
     return system.BeginMarker(id, title, description, icon, new Vector4(x, y, z, 1.0), color);
   }
 
-  public static func Style(id: String, scale: Float, rotation: Float, distance: Float, zoomMin: Int32, zoomMax: Int32, surfaceMask: Int32, durationMs: Float) -> Bool {
+  public static func Style(id: String, scale: Float, rotation: Float, distance: Float, zoomMin: Float, zoomMax: Float, surfaceMask: Int32, durationMs: Float) -> Bool {
     let system = MarkersSystem.Get();
     if !IsDefined(system) {
       return false;

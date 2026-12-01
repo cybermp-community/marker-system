@@ -48,9 +48,9 @@ export interface MarkersBridge {
     /** `world = 1`, `map = 2`, `minimap = 4`. */
     surfaceMask: number,
     /**
-     * Timeline length. `zoomMin`/`zoomMax` are the map's own zoom levels:
-     * `0` is the widest view and the number grows as the map zooms in
-     * (`GetTotalZoomLevels()` minus one is the closest). `-1` means no bound.
+     * Timeline length. `zoomMin`/`zoomMax` are in the map's own zoom units
+     * (`WorldMapMenuGameController.GetCurrentZoom()`), the same scale the map
+     * uses internally; `-1` means no bound. Zoom affects the world map only.
      */
     durationMs: number,
   ): boolean;

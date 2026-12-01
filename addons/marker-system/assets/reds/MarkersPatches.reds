@@ -129,7 +129,7 @@ private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out int
 protected cb func OnZoomLevelChanged(oldLevel: Int32, newLevel: Int32) -> Bool {
   let system = MarkersSystem.Get();
   if IsDefined(system) {
-    system.SetZoomLevels(newLevel, this.GetTotalZoomLevels());
+    system.SetZoomLevels(newLevel, this.GetTotalZoomLevels(), this.GetCurrentZoom());
   };
   return wrappedMethod(oldLevel, newLevel);
 }
