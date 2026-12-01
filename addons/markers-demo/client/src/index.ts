@@ -7,7 +7,7 @@
  * whenever it changes, so the map's level numbers can be read off the log.
  */
 const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
-const GRID_STEP = 50;
+const GRID_STEP = 1000;
 const SURFACE_MASK = 7;
 const ENABLE_SPAWN = true;
 
