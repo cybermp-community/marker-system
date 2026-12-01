@@ -72,9 +72,13 @@ test('the shipped declarations match a fresh emit from the shared realm', (t) =>
     stdio: 'pipe',
   });
 
-  const files = readdirSync(out, { recursive: true }).sort();
+  const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).sort();
   const hint = 'Regenerate with pnpm --dir addons/marker-system/shared run types:emit';
-  assert.deepEqual(readdirSync(generated, { recursive: true }).sort(), files, hint);
+  assert.deepEqual(
+    readdirSync(generated, { recursive: true, encoding: 'utf8' }).sort(),
+    files,
+    hint,
+  );
   for (const file of files) {
     if (file.endsWith('.d.ts')) {
       assert.equal(
