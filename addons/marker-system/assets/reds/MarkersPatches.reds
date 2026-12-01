@@ -270,3 +270,41 @@ protected cb func OnEntityDetached() -> Bool {
   };
   return wrappedMethod();
 }
+
+/**
+ * Tooltip text for our markers. The vanilla path falls back to "Unknown" when
+ * the mappin has no caption, so an empty declaration hides the whole tooltip;
+ * a title alone hides the description line, and both are printed when both
+ * are declared.
+ */
+@wrapMethod(WorldMapTooltipController)
+public func SetData(const data: script_ref<WorldMapTooltipData>, menu: ref<WorldMapMenuGameController>) -> Void {
+  wrappedMethod(data, menu);
+  let info: WorldMapTooltipData = Deref(data);
+  if !IsDefined(info.mappin) {
+    return;
+  };
+  let ourData = info.mappin.GetScriptData() as MarkersMappinData;
+  if !IsDefined(ourData) {
+    return;
+  };
+  let hasTitle: Bool = StrLen(ourData.title) > 0;
+  let hasDesc: Bool = StrLen(ourData.description) > 0;
+  if !hasTitle && !hasDesc {
+    inkWidgetRef.SetVisible(this.m_root, false);
+    inkWidgetRef.SetVisible(this.m_titleText, false);
+    inkWidgetRef.SetVisible(this.m_descText, false);
+    inkWidgetRef.SetVisible(this.m_lineBreak, false);
+    inkWidgetRef.SetVisible(this.m_bar, false);
+    inkWidgetRef.SetVisible(this.m_icon, false);
+    return;
+  };
+  inkWidgetRef.SetVisible(this.m_root, true);
+  inkWidgetRef.SetVisible(this.m_bar, true);
+  inkWidgetRef.SetVisible(this.m_icon, true);
+  inkTextRef.SetText(this.m_titleText, ourData.title);
+  inkTextRef.SetText(this.m_descText, ourData.description);
+  inkWidgetRef.SetVisible(this.m_titleText, hasTitle);
+  inkWidgetRef.SetVisible(this.m_descText, hasDesc);
+  inkWidgetRef.SetVisible(this.m_lineBreak, hasTitle && hasDesc);
+}
