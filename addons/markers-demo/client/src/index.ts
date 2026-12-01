@@ -151,6 +151,22 @@ const animationMarkers: DemoMarker[] = [
     throughWalls: true,
   },
   {
+    id: 'fx-spin',
+    title: 'Spin',
+    description: 'rotation 0 -> 2pi per cycle',
+    icon: 'MapPin',
+    x: ANCHOR.x - GRID_STEP,
+    y: ANCHOR.y + GRID_STEP,
+    z: ANCHOR.z,
+    color: '#00ff88',
+    durationMs: 4000,
+    keys: [
+      { at: 0, color: '#00ff88', scale: 1.2, rotation: 0, easing: 0 },
+      { at: 1, color: '#00ff88', scale: 1.2, rotation: 6.283, easing: 0 },
+    ],
+    throughWalls: true,
+  },
+  {
     id: 'fx-near',
     title: 'Near only',
     description: 'visible within 30 m',
