@@ -21,6 +21,23 @@ const POINT_COLORS = [0xff00ffff, 0xffff0000, 0xff00ff00, 0xff0000ff, 0xffff8000
 // minimap surfaces can be checked where the map is inspected.
 const ENABLE_SPAWN = true;
 
+/**
+ * The demo drives animation the way the old project did: a timer picks the
+ * value and `Paint` writes it; REDscript refreshes every bound controller.
+ * `markers` itself keeps no timer for direct bridge callers.
+ */
+function startAnimation(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
+  const start = Date.now();
+  setInterval(() => {
+    const now = Date.now() - start;
+    const pulse = 1 + 0.5 * (1 - Math.cos((2 * Math.PI * now) / 1200));
+    bridge.Paint('fx-pulse', 0xffff0000, pulse, 0);
+    bridge.Paint('fx-spin', 0xff00ff00, 1, (2 * Math.PI * (now % 4000)) / 4000);
+    const blinkOn = Math.floor(now / 500) % 2 === 0;
+    bridge.Paint('fx-blink', blinkOn ? 0xff0000ff : 0xffffff00, 1, 0);
+  }, 100);
+}
+
 const ICON = 'MappinIcons.GenericDeviceMappin';
 const SURFACE_MASK = 7;
 
@@ -148,19 +165,8 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     SURFACE_MASK,
     marker.durationMs,
   );
-  bridge.Flags(marker.id, marker.loop ?? true, marker.keys.length, marker.throughWalls ?? true);
+  bridge.Flags(marker.id, marker.loop ?? true, marker.throughWalls ?? true);
   const ok = bridge.Commit(marker.id);
-  for (const [keyIndex, key] of marker.keys.entries()) {
-    bridge.SetKey(
-      marker.id,
-      keyIndex,
-      key.at,
-      key.color ?? marker.color,
-      key.scale ?? marker.scale ?? 1,
-      key.rotation ?? 0,
-      key.easing ?? 0,
-    );
-  }
   console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
 }
 
@@ -171,6 +177,7 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
  */
 function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
+  startAnimation(bridge);
   for (const [index, marker] of markers.entries()) {
     setTimeout(() => {
       try {

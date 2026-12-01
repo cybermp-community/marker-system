@@ -1,4 +1,11 @@
-import { type MarkerSpec, type NormalizedMarker, normalizeSpec } from 'gangwar-markers-shared';
+import {
+  type MarkerSpec,
+  type NormalizedMarker,
+  normalizeSpec,
+  phaseOf,
+  resolveAt,
+  type SampledValues,
+} from 'gangwar-markers-shared';
 
 /**
  * The REDscript bridge, as this addon calls it. Every method stays at eight
@@ -26,19 +33,9 @@ export interface MarkersBridgePort {
     surfaceMask: number,
     durationMs: number,
   ): boolean;
-  Flags(id: string, loop: boolean, keyCount: number, throughWalls: boolean): boolean;
+  Flags(id: string, loop: boolean, throughWalls: boolean): boolean;
   /** Recolours/rescales/resizes an already-committed marker right now. */
   Paint(id: string, color: number, scale: number, rotation: number): boolean;
-  /** Fills keyframe `index`; REDscript interpolates the timeline itself. */
-  SetKey(
-    id: string,
-    index: number,
-    at: number,
-    color: number,
-    scale: number,
-    rotation: number,
-    easing: number,
-  ): void;
   Commit(id: string): boolean;
   Remove(id: string): void;
   SetVisible(id: string, visible: boolean): void;
@@ -52,11 +49,23 @@ export interface MarkersApi {
   remove(id: string): void;
   setVisible(id: string, visible: boolean): void;
   clear(): void;
+  /** Advances every animated marker; the facade starts a timer for this. */
+  tick(): void;
+  /** Stops the timer. */
+  dispose(): void;
+}
+
+export interface MarkersOptions {
+  now?: () => number;
+  /** 0 disables the timer, so a caller drives `tick()` itself. */
+  intervalMs?: number;
 }
 
 interface Entry {
   spec: MarkerSpec;
   norm: NormalizedMarker;
+  startedAt: number;
+  painted?: SampledValues;
 }
 
 /**
@@ -67,8 +76,10 @@ interface Entry {
 export function createMarkers(
   port: MarkersBridgePort,
   onWarning?: (warnings: string[]) => void,
+  options: MarkersOptions = {},
 ): MarkersApi {
   const entries = new Map<string, Entry>();
+  const now = options.now ?? (() => Date.now());
 
   function send(norm: NormalizedMarker): void {
     port.Begin(
@@ -91,11 +102,8 @@ export function createMarkers(
       norm.surfaceMask,
       norm.durationMs,
     );
-    port.Flags(norm.id, norm.loop, norm.keys.length, norm.throughWalls);
+    port.Flags(norm.id, norm.loop, norm.throughWalls);
     port.Commit(norm.id);
-    for (const [index, key] of norm.keys.entries()) {
-      port.SetKey(norm.id, index, key.at, key.color, key.scale, key.rotation, key.easing);
-    }
   }
 
   function commit(spec: MarkerSpec): boolean {
@@ -104,16 +112,47 @@ export function createMarkers(
     norm.visible = previous?.norm.visible ?? true;
 
     if (previous && sameState(previous.norm, norm)) {
-      entries.set(spec.id, { spec, norm });
+      entries.set(spec.id, {
+        spec,
+        norm,
+        startedAt: previous.startedAt,
+        painted: previous.painted,
+      });
       return false;
     }
     if (norm.warnings.length > 0) onWarning?.(norm.warnings);
     send(norm);
-    entries.set(spec.id, { spec, norm });
+    entries.set(spec.id, { spec, norm, startedAt: now() });
     return true;
   }
 
+  function tick(): void {
+    const at = now();
+    for (const [id, entry] of entries) {
+      if (entry.norm.keys.length === 0) continue;
+      const value = resolveAt(entry.norm, phaseOf(entry.norm, at - entry.startedAt));
+      const previous = entry.painted;
+      if (
+        previous &&
+        previous.color === value.color &&
+        previous.scale === value.scale &&
+        previous.rotation === value.rotation
+      ) {
+        continue;
+      }
+      entry.painted = value;
+      port.Paint(id, value.color, value.scale, value.rotation);
+    }
+  }
+
+  const timer = options.intervalMs === 0 ? undefined : setInterval(tick, options.intervalMs ?? 100);
+  (timer as { unref?: () => void } | undefined)?.unref?.();
+
   return {
+    tick,
+    dispose() {
+      if (timer !== undefined) clearInterval(timer);
+    },
     upsert(spec) {
       return commit(spec);
     },

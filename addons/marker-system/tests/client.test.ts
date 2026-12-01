@@ -29,9 +29,6 @@ function fakePort() {
       calls.push(['Paint', ...args] as Call);
       return true;
     },
-    SetKey: (...args) => {
-      calls.push(['SetKey', ...args] as Call);
-    },
     Remove: (id) => {
       calls.push(['Remove', id]);
     },
@@ -81,14 +78,13 @@ test('upsert sends Begin with the contract argument order', () => {
   ]);
 });
 
-test('upsert stages style, flags, commit and the keys in order', () => {
+test('upsert stages style, flags and commit in order', () => {
   const { port, calls } = fakePort();
   createMarkers(port).upsert(spec);
   assert.deepEqual(calls[1], ['Style', 'cap-1', 1.5, 0, 100, -1, -1, 7, 500]);
-  assert.deepEqual(calls[2], ['Flags', 'cap-1', true, 2, false]);
+  assert.deepEqual(calls[2], ['Flags', 'cap-1', true, false]);
   assert.deepEqual(calls[3], ['Commit', 'cap-1']);
-  assert.deepEqual(calls[4], ['SetKey', 'cap-1', 0, 0, 0xffff0000, 1, 0, 0]);
-  assert.deepEqual(calls[5], ['SetKey', 'cap-1', 1, 1, 0xffff0000, 2, 0, 3]);
+  assert.equal(calls.length, 4);
 });
 
 test('a repeated upsert of the same declaration sends nothing', () => {

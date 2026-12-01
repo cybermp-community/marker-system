@@ -86,39 +86,15 @@ public class MarkersSystem extends ScriptableSystem {
     return true;
   }
 
-  public func SetMarkerFlags(id: String, loop: Bool, keyCount: Int32, throughWalls: Bool) -> Bool {
+  public func SetMarkerFlags(id: String, loop: Bool, throughWalls: Bool) -> Bool {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if !IsDefined(record) {
       return false;
     };
     record.data.loop = loop;
     record.data.m_visibleThroughWalls = throughWalls;
-    ArrayClear(record.data.keys);
     record.data.startedAt = MarkersSystem.NowSeconds();
     return true;
-  }
-
-  public func SetKey(id: String, index: Int32, at: Float, color: Uint32, scale: Float, rotation: Float, easing: Int32) -> Void {
-    let record: ref<MarkersRecord> = this.FindRecord(id);
-    if !IsDefined(record) || index < 0 {
-      return;
-    };
-    while ArraySize(record.data.keys) <= index {
-      let filler: MarkersKeyframe;
-      filler.at = 0.0;
-      filler.color = record.data.color;
-      filler.scale = record.data.scale;
-      filler.rotation = record.data.rotation;
-      filler.easing = 0;
-      ArrayPush(record.data.keys, filler);
-    };
-    let key: MarkersKeyframe;
-    key.at = at;
-    key.color = color;
-    key.scale = scale;
-    key.rotation = rotation;
-    key.easing = easing;
-    record.data.keys[index] = key;
   }
 
   public func CommitMarker(id: String) -> Bool {
@@ -226,95 +202,6 @@ public class MarkersSystem extends ScriptableSystem {
       };
     };
     return null;
-  }
-
-  /**
-   * Values at the current moment: the two surrounding keyframes interpolated
-   * with the easing of the earlier one. No keyframes means the base values.
-   */
-  public func ValueAt(data: ref<MarkersMappinData>) -> MarkersValue {
-    let value: MarkersValue;
-    value.r = MarkersColor.Red(data.color);
-    value.g = MarkersColor.Green(data.color);
-    value.b = MarkersColor.Blue(data.color);
-    value.scale = data.scale;
-    value.rotation = data.rotation;
-    let count: Int32 = ArraySize(data.keys);
-    if count == 0 || data.durationMs <= 0.0 {
-      return value;
-    };
-
-    let duration: Float = data.durationMs / 1000.0;
-    let elapsed: Float = MarkersSystem.NowSeconds() - data.startedAt;
-    if elapsed < 0.0 {
-      elapsed = 0.0;
-    };
-    let t: Float = elapsed / duration;
-    if data.loop {
-      t = t - Cast<Float>(FloorF(t));
-    } else if t > 1.0 {
-      t = 1.0;
-    };
-
-    let from: MarkersKeyframe = data.keys[0];
-    let to: MarkersKeyframe = data.keys[count - 1];
-    let index: Int32 = 0;
-    while index < count - 1 {
-      if t >= data.keys[index].at && t <= data.keys[index + 1].at {
-        from = data.keys[index];
-        to = data.keys[index + 1];
-        break;
-      };
-      index = index + 1;
-    };
-
-    let span: Float = to.at - from.at;
-    let local: Float = 0.0;
-    if span > 0.0 {
-      local = (t - from.at) / span;
-    };
-    let eased: Float = MarkersSystem.Ease(from.easing, local);
-    value.r = MarkersSystem.Lerp(MarkersColor.Red(from.color), MarkersColor.Red(to.color), eased);
-    value.g = MarkersSystem.Lerp(MarkersColor.Green(from.color), MarkersColor.Green(to.color), eased);
-    value.b = MarkersSystem.Lerp(MarkersColor.Blue(from.color), MarkersColor.Blue(to.color), eased);
-    value.scale = MarkersSystem.Lerp(from.scale, to.scale, eased);
-    value.rotation = MarkersSystem.Lerp(from.rotation, to.rotation, eased);
-    return value;
-  }
-
-  public static func Lerp(a: Float, b: Float, t: Float) -> Float {
-    return a + (b - a) * t;
-  }
-
-  public static func Ease(easing: Int32, t: Float) -> Float {
-    if t < 0.0 {
-      return 0.0;
-    };
-    if t > 1.0 {
-      return 1.0;
-    };
-    if easing == 1 {
-      return t * t;
-    };
-    if easing == 2 {
-      return 1.0 - (1.0 - t) * (1.0 - t);
-    };
-    if easing == 3 {
-      if t < 0.5 {
-        return 2.0 * t * t;
-      };
-      return 1.0 - 2.0 * (1.0 - t) * (1.0 - t);
-    };
-    if easing == 4 {
-      return (1.0 - CosF(3.14159265 * t)) / 2.0;
-    };
-    if easing == 5 {
-      if t >= 1.0 {
-        return 1.0;
-      };
-      return 0.0;
-    };
-    return t;
   }
 
   private func Register(id: String, position: Vector4, data: ref<MarkersMappinData>) -> NewMappinID {

@@ -18,45 +18,18 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
     return;
   };
   data.Bind(this);
-  // The clock lives here: every frame reads the interpolated value.
-  let value: MarkersValue = system.ValueAt(data);
-  inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
+  // The caller's timer decides the values: `Paint` writes them and refresh
+  // applies them to every bound controller, exactly like the old project.
+  let red: Float = MarkersColor.Red(data.color);
+  let green: Float = MarkersColor.Green(data.color);
+  let blue: Float = MarkersColor.Blue(data.color);
+  // Exactly what worked in the old project: texture part, tint, scale. The
+  // atlas swap and the rotation are left out — both crash the client when the
+  // world map builds its icons.
   inkImageRef.SetTexturePart(this.iconWidget, data.icon);
   icon.UnbindProperty(n"tintColor");
-  icon.SetTintColor(new HDRColor(value.r, value.g, value.b, 1.0));
-  icon.SetScale(new Vector2(value.scale, value.scale));
-  icon.SetRotation(value.rotation * 57.2957795);
-}
-
-/** 3D world mappins tick through `OnUpdate`. */
-@wrapMethod(GameplayMappinController)
-protected cb func OnUpdate() -> Bool {
-  let result: Bool = wrappedMethod();
-  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
-  if IsDefined(data) {
-    this.ApplyMarkersView(data);
-  };
-  return result;
-}
-
-/** World-map mappins tick through `Update`. */
-@wrapMethod(BaseWorldMapMappinController)
-protected func Update() -> Void {
-  wrappedMethod();
-  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
-  if IsDefined(data) {
-    this.ApplyMarkersView(data);
-  };
-}
-
-/** Minimap mappins tick through `Update`. */
-@wrapMethod(MinimapDeviceMappinController)
-protected func Update() -> Void {
-  wrappedMethod();
-  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
-  if IsDefined(data) {
-    this.ApplyMarkersView(data);
-  };
+  icon.SetTintColor(new HDRColor(red, green, blue, 1.0));
+  icon.SetScale(new Vector2(data.scale, data.scale));
 }
 
 /** First bind, before any tick arrives. */

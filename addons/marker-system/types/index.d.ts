@@ -49,25 +49,13 @@ export interface MarkersBridge {
   ): boolean;
 
   /** Loop flag, through-walls drawing; also clears the timeline for `SetKey`. */
-  Flags(id: string, loop: boolean, keyCount: number, throughWalls: boolean): boolean;
+  Flags(id: string, loop: boolean, throughWalls: boolean): boolean;
 
   /** Registers the mappin, or moves/re-registers it when the surfaces changed. */
   Commit(id: string): boolean;
 
   /** Recolours, rescales or rotates a committed marker right now. */
   Paint(id: string, color: number, scale: number, rotation: number): boolean;
-
-  /** Fills keyframe `index`; REDscript interpolates the timeline itself. */
-  SetKey(
-    id: string,
-    index: number,
-    at: number,
-    color: number,
-    scale: number,
-    rotation: number,
-    /** `0 linear, 1 easeIn, 2 easeOut, 3 easeInOut, 4 sine, 5 step`. */
-    easing: number,
-  ): void;
 
   Remove(id: string): void;
   SetVisible(id: string, visible: boolean): void;

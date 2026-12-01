@@ -9,11 +9,11 @@
  */
 public class MarkersBridge extends IScriptable {
   public static func Probe() -> String {
-    return "markers v3 loaded";
+    return "markers v4 loaded";
   }
 
   public static func GetVersion() -> Int32 {
-    return 3;
+    return 4;
   }
 
   public static func Begin(id: String, title: String, description: String, icon: String, x: Float, y: Float, z: Float, color: Uint32) -> Bool {
@@ -32,12 +32,12 @@ public class MarkersBridge extends IScriptable {
     return system.StyleMarker(id, scale, rotation, distance, zoomMin, zoomMax, surfaceMask, durationMs);
   }
 
-  public static func Flags(id: String, loop: Bool, keyCount: Int32, throughWalls: Bool) -> Bool {
+  public static func Flags(id: String, loop: Bool, throughWalls: Bool) -> Bool {
     let system = MarkersSystem.Get();
     if !IsDefined(system) {
       return false;
     };
-    return system.SetMarkerFlags(id, loop, keyCount, throughWalls);
+    return system.SetMarkerFlags(id, loop, throughWalls);
   }
 
   public static func Commit(id: String) -> Bool {
@@ -46,14 +46,6 @@ public class MarkersBridge extends IScriptable {
       return false;
     };
     return system.CommitMarker(id);
-  }
-
-  public static func SetKey(id: String, index: Int32, at: Float, color: Uint32, scale: Float, rotation: Float, easing: Int32) -> Void {
-    let system = MarkersSystem.Get();
-    if !IsDefined(system) {
-      return;
-    };
-    system.SetKey(id, index, at, color, scale, rotation, easing);
   }
 
   /** One-off change outside the timeline; the timeline itself runs in REDscript. */
