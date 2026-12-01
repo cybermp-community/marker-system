@@ -1,15 +1,60 @@
 /**
- * Zoom probe for the markers addon: two markers 50 m apart that differ only in
- * the zoom range, so any difference on the world map comes from the range.
- * Every call goes through `mp.game.MarkersBridge` — the addon is REDscript only.
+ * Demo for the markers addon. Every call goes through `mp.game.MarkersBridge`:
+ * the addon itself is REDscript only, and its animation runs in the game.
  *
- * `Probe()` reports the zoom level the addon currently sees; the demo logs it
- * whenever it changes, so the map's level numbers can be read off the log.
+ * It registers one marker per atlas texture part on a 6-wide grid 50 m apart,
+ * an animation row, the five Heywood capture points, and two probes that show
+ * the range limits — one on 3D distance, one on world-map zoom.
  */
 const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
-const GRID_STEP = 1000;
+const GRID_STEP = 50;
+const GRID_COLUMNS = 6;
 const SURFACE_MASK = 7;
 const ENABLE_SPAWN = true;
+
+/** Texture parts of the vanilla `mappin_icons.inkatlas`. */
+const PARTS = [
+  'apartment',
+  'dynamic_event',
+  'wait',
+  'outpost',
+  'Hit',
+  'Allow',
+  'BackOut',
+  'asterix',
+  'map_bounty',
+  'Distract',
+  'TakeControl',
+  'Techie',
+  'Solo',
+  'Netrunner',
+  'GetIn',
+  'devil_horns',
+  'Cool',
+  'Reflex',
+  'LifepathCorpo',
+  'LifepathNomad',
+  'LifepathStreetKid',
+  'danger',
+  'codex_character',
+  'MapPin',
+  'QuestSuccess',
+  'QuestSuccessPopup',
+  'QuestionMark',
+  'FastTravel',
+  // Phantom Liberty only: users without the DLC see this one empty.
+  'Dogtown',
+];
+
+const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
+  { id: 'pt-glen-1', x: -1907.05, y: -986.437, z: 8.6 },
+  { id: 'pt-glen-2', x: -1793.944, y: -1283.508, z: 22.9 },
+  { id: 'pt-glen-3', x: -1503.666, y: -1090.189, z: 9.4 },
+  { id: 'pt-glen-4', x: -1720.856, y: -364.657, z: -10.9 },
+  { id: 'pt-vista', x: -894.576, y: -338.96, z: 16.0 },
+];
+
+const POINT_COLORS = ['#00ffff', '#ff0000', '#00ff00', '#0000ff', '#ff8000'];
 
 interface DemoKey {
   at: number;
@@ -36,14 +81,103 @@ interface DemoMarker {
   throughWalls?: boolean;
 }
 
-const markers: DemoMarker[] = [
+/** One marker per atlas part: every icon the game draws on all three surfaces. */
+const partMarkers: DemoMarker[] = PARTS.map((part, index) => ({
+  id: `part-${part}`,
+  title: part,
+  description: `mappin_icons part: ${part}`,
+  icon: part,
+  x: ANCHOR.x + GRID_STEP * (index % GRID_COLUMNS),
+  y: ANCHOR.y - GRID_STEP * Math.floor(index / GRID_COLUMNS),
+  z: ANCHOR.z,
+  color: POINT_COLORS[index % POINT_COLORS.length] ?? '#ffffff',
+  distance: 0,
+  keys: [],
+  durationMs: 0,
+  throughWalls: true,
+}));
+
+/** Animation checks: REDscript samples these keyframes on its own tick. */
+const animationMarkers: DemoMarker[] = [
   {
-    id: 'zoom-test',
-    title: 'Closest zoom only',
-    description: 'visible only at the closest zoom (zoom < 3000)',
-    icon: 'asterix',
+    id: 'fx-pulse',
+    title: 'Pulse',
+    description: 'scale 1 -> 1.6 -> 1, sine easing',
+    icon: 'outpost',
     x: ANCHOR.x,
-    y: ANCHOR.y,
+    y: ANCHOR.y + GRID_STEP,
+    z: ANCHOR.z,
+    color: '#ff0000',
+    durationMs: 1200,
+    distance: 0,
+    keys: [
+      { at: 0, color: '#ff0000', scale: 1, easing: 4 },
+      { at: 0.5, color: '#ff0000', scale: 1.6, easing: 4 },
+      { at: 1, color: '#ff0000', scale: 1, easing: 4 },
+    ],
+    throughWalls: true,
+  },
+  {
+    id: 'fx-blink',
+    title: 'Blink',
+    description: 'blue <-> yellow every 1 s',
+    icon: 'dynamic_event',
+    x: ANCHOR.x + GRID_STEP,
+    y: ANCHOR.y + GRID_STEP,
+    z: ANCHOR.z,
+    color: '#0000ff',
+    durationMs: 2000,
+    distance: 0,
+    keys: [
+      { at: 0, color: '#0000ff', scale: 1, easing: 0 },
+      { at: 0.5, color: '#ffff00', scale: 1, easing: 0 },
+      { at: 1, color: '#0000ff', scale: 1, easing: 0 },
+    ],
+    throughWalls: true,
+  },
+  {
+    id: 'fx-fade',
+    title: 'Fade',
+    description: 'dark <-> bright, in-out easing',
+    icon: 'wait',
+    x: ANCHOR.x + GRID_STEP * 2,
+    y: ANCHOR.y + GRID_STEP,
+    z: ANCHOR.z,
+    color: '#ffffff',
+    durationMs: 3000,
+    distance: 0,
+    keys: [
+      { at: 0, color: '#332200', scale: 0.8, easing: 3 },
+      { at: 0.5, color: '#ffffff', scale: 1.4, easing: 3 },
+      { at: 1, color: '#332200', scale: 0.8, easing: 3 },
+    ],
+    throughWalls: true,
+  },
+];
+
+/** One marker per range limit, so the difference is the limit and nothing else. */
+const probeMarkers: DemoMarker[] = [
+  {
+    id: 'probe-distance',
+    title: 'Within 30 m',
+    description: 'distance 30: in 3D only while the player is close',
+    icon: 'danger',
+    x: ANCHOR.x - GRID_STEP,
+    y: ANCHOR.y + GRID_STEP,
+    z: ANCHOR.z,
+    color: '#ff00ff',
+    distance: 30,
+    keys: [],
+    durationMs: 0,
+    throughWalls: true,
+  },
+  {
+    id: 'probe-zoom',
+    title: 'Closest zoom',
+    description: 'zoom 2000..3000: world map, closest view only',
+    icon: 'asterix',
+    x: ANCHOR.x - GRID_STEP * 2,
+    y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
     color: '#00ffff',
     distance: 0,
@@ -52,24 +186,29 @@ const markers: DemoMarker[] = [
     durationMs: 0,
     throughWalls: true,
   },
-  {
-    id: 'zoom-control',
-    title: 'No zoom limit',
-    description: 'control: always on the map',
-    icon: 'apartment',
-    x: ANCHOR.x + GRID_STEP,
-    y: ANCHOR.y,
-    z: ANCHOR.z,
-    color: '#ffffff',
+];
+
+const markers: DemoMarker[] = [
+  ...partMarkers,
+  ...animationMarkers,
+  ...probeMarkers,
+  ...POINT_COORDS.map((point, index) => ({
+    id: point.id,
+    title: `Point ${index + 1}`,
+    description: index === 0 ? 'First capture point' : undefined,
+    icon: 'outpost',
+    x: point.x,
+    y: point.y,
+    z: point.z,
+    color: POINT_COLORS[index % POINT_COLORS.length] ?? '#ffffff',
     distance: 0,
     keys: [],
     durationMs: 0,
     throughWalls: true,
-  },
+  })),
 ];
 
 function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: DemoMarker): void {
-  console.log(`[markers-demo] registering ${marker.id}`);
   bridge.Begin(
     marker.id,
     marker.title,
@@ -98,38 +237,39 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
   console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
 }
 
-/** Logs the state the addon reports, every time it changes. */
-function watchState(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
-  let last = '';
-  setInterval(() => {
-    const state = bridge.Probe();
-    if (state === last) return;
-    last = state;
-    console.log('[markers-demo] state:', state);
-  }, 1000);
-}
-
+/**
+ * Registers the markers 400 ms apart, each logged before it goes in, so a crash
+ * names the marker instead of the whole batch. The teleport runs last.
+ */
 function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
-  for (const marker of markers) {
-    try {
-      register(bridge, marker);
-    } catch (error) {
-      console.log(`[markers-demo] ${marker.id} threw:`, String(error));
-    }
+  for (const [index, marker] of markers.entries()) {
+    setTimeout(() => {
+      try {
+        register(bridge, marker);
+      } catch (error) {
+        console.log(`[markers-demo] ${marker.id} threw:`, String(error));
+      }
+    }, 400 * index);
   }
-  watchState(bridge);
+  setTimeout(
+    () => console.log('[markers-demo] state:', bridge.Probe()),
+    400 * markers.length + 1000,
+  );
 
   if (!ENABLE_SPAWN) return;
-  setTimeout(() => {
-    let moved = false;
-    try {
-      moved = mp.local.spawnPlayer(ANCHOR.x, ANCHOR.y, ANCHOR.z + 1, 0);
-    } catch (error) {
-      console.log('[markers-demo] spawnPlayer threw:', String(error));
-    }
-    console.log('[markers-demo] teleported to the anchor:', moved);
-  }, 3000);
+  setTimeout(
+    () => {
+      let moved = false;
+      try {
+        moved = mp.local.spawnPlayer(ANCHOR.x, ANCHOR.y, ANCHOR.z + 1, 0);
+      } catch (error) {
+        console.log('[markers-demo] spawnPlayer threw:', String(error));
+      }
+      console.log('[markers-demo] teleported to the anchor:', moved);
+    },
+    400 * markers.length + 3000,
+  );
 }
 
 /**
