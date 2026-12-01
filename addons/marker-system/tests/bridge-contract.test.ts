@@ -85,6 +85,24 @@ test('the contract version is 5', () => {
   assert.match(reds, /func GetVersion\(\) -> Int32 \{\s*return 5;/);
 });
 
+test('a repeated Begin clears keyframes and restarts the timeline', () => {
+  const system = stripComments(
+    readFileSync(resolve(here, '../assets/reds/MarkersSystem.reds'), 'utf8'),
+  );
+  const branch = /if IsDefined\(record\) \{([\s\S]*?)record\.data\.title/.exec(system);
+  assert.ok(branch, 'BeginMarker lost its update branch');
+  assert.match(branch[1] ?? '', /ArrayClear\(record\.data\.keys\)/);
+  assert.match(branch[1] ?? '', /record\.data\.startedAt = MarkersSystem\.NowSeconds\(\)/);
+});
+
+test('the sampler clamps the phase into the keyed range', () => {
+  const data = stripComments(
+    readFileSync(resolve(here, '../assets/reds/MarkersData.reds'), 'utf8'),
+  );
+  assert.match(data, /if t < from\.at \{\s*t = from\.at;/);
+  assert.match(data, /if t > to\.at \{\s*t = to\.at;/);
+});
+
 test('the order reader catches a mismatch instead of passing silently', () => {
   assert.throws(() => redsNames('DoesNotExist'));
 });

@@ -37,6 +37,8 @@ public class MarkersSystem extends ScriptableSystem {
     };
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if IsDefined(record) {
+      ArrayClear(record.data.keys);
+      record.data.startedAt = MarkersSystem.NowSeconds();
       record.data.title = title;
       record.data.description = description;
       record.data.icon = StringToName(part);
@@ -105,7 +107,6 @@ public class MarkersSystem extends ScriptableSystem {
     };
     record.data.loop = loop;
     record.data.m_visibleThroughWalls = throughWalls;
-    record.data.startedAt = MarkersSystem.NowSeconds();
     return true;
   }
 

@@ -16,16 +16,23 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
     return;
   };
   data.Bind(this);
+  let sampledColor: Uint32;
+  let sampledScale: Float;
+  let sampledRotation: Float;
+  data.Sample(sampledColor, sampledScale, sampledRotation);
   inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
   inkImageRef.SetTexturePart(this.iconWidget, data.icon);
   icon.UnbindProperty(n"tintColor");
-  icon.SetTintColor(new HDRColor(MarkersColor.Red(data.color), MarkersColor.Green(data.color), MarkersColor.Blue(data.color), 1.0));
-  icon.SetScale(new Vector2(data.scale, data.scale));
+  icon.SetTintColor(new HDRColor(MarkersColor.Red(sampledColor), MarkersColor.Green(sampledColor), MarkersColor.Blue(sampledColor), 1.0));
+  icon.SetScale(new Vector2(sampledScale, sampledScale));
+  if sampledRotation != 0.0 {
+    icon.SetRotation(sampledRotation * 57.2957795);
+  };
 }
 
 /** Tint and scale, applied from the sampled timeline values. */
 @addMethod(BaseMappinBaseController)
-protected func ApplyMarkersValues(color: Uint32, scale: Float) -> Void {
+protected func ApplyMarkersValues(color: Uint32, scale: Float, rotation: Float) -> Void {
   let icon = inkWidgetRef.Get(this.iconWidget);
   if !IsDefined(icon) {
     return;
@@ -33,6 +40,9 @@ protected func ApplyMarkersValues(color: Uint32, scale: Float) -> Void {
   icon.UnbindProperty(n"tintColor");
   icon.SetTintColor(new HDRColor(MarkersColor.Red(color), MarkersColor.Green(color), MarkersColor.Blue(color), 1.0));
   icon.SetScale(new Vector2(scale, scale));
+  if rotation != 0.0 {
+    icon.SetRotation(rotation * 57.2957795);
+  };
 }
 
 

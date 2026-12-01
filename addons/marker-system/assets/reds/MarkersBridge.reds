@@ -9,7 +9,7 @@
  */
 public class MarkersBridge extends IScriptable {
   public static func Probe() -> String {
-    return "markers v4 loaded";
+    return "markers v5 loaded";
   }
 
   public static func GetVersion() -> Int32 {

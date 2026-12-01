@@ -59,6 +59,12 @@ public class MarkersMappinData extends GameplayRoleMappinData {
     };
     let from: ref<MarkersKey> = this.keys[0];
     let to: ref<MarkersKey> = this.keys[ArraySize(this.keys) - 1];
+    if t < from.at {
+      t = from.at;
+    };
+    if t > to.at {
+      t = to.at;
+    };
     let index: Int32 = 0;
     while index < ArraySize(this.keys) - 1 {
       if t >= this.keys[index].at && t <= this.keys[index + 1].at {
@@ -101,7 +107,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
           let scale: Float;
           let rotation: Float;
           this.Sample(color, scale, rotation);
-          view.ApplyMarkersValues(color, scale);
+          view.ApplyMarkersValues(color, scale, rotation);
         };
       };
       index = index - 1;
