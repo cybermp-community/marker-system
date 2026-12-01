@@ -175,7 +175,7 @@ const probeMarkers: DemoMarker[] = [
     id: 'probe-bare',
     title: '',
     description: '',
-    icon: 'MapPin',
+    icon: 'apartment',
     x: ANCHOR.x - GRID_STEP * 3,
     y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
@@ -248,7 +248,9 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     bridge.Key(marker.id, key.at, key.color, key.scale, key.rotation ?? 0, key.easing ?? 0);
   }
   const ok = bridge.Commit(marker.id);
-  console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
+  console.log(
+    `[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'} at ${marker.x.toFixed(1)},${marker.y.toFixed(1)}`,
+  );
 }
 
 /**
