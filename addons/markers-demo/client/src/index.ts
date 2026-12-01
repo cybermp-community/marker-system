@@ -42,7 +42,6 @@ const PARTS = [
   'QuestSuccessPopup',
   'QuestionMark',
   'FastTravel',
-  'Dogtown',
 ];
 
 const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
