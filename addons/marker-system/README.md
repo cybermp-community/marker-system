@@ -82,7 +82,7 @@ restarts, so a resend is idempotent.
 The same part is drawn on the world map, the minimap and in 3D — 3D only agrees
 because the vanilla `UpdateIcon` body is skipped for our mappins. There is no custom
 atlas and no `.archive`. `types/index.d.ts` lists `MappinPart` and `MappinIcon`;
-anything else is accepted too, and an empty part falls back to `apartment`.
+anything else is accepted too, and an empty part falls back to `apartment`. A part the client cannot resolve draws nothing at all — `MapPin` behaved that way on the live atlas, which is why it is not in the catalogue.
 
 `Texture(id, 'MappinIcons.<Name>')` sets the TweakDB icon instead. The engine then
 draws that record on its own, so use it only when a TweakDB record is a better fit;

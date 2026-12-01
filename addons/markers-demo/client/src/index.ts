@@ -37,7 +37,6 @@ const PARTS = [
   'LifepathStreetKid',
   'danger',
   'codex_character',
-  'MapPin',
   'QuestSuccess',
   'QuestSuccessPopup',
   'QuestionMark',

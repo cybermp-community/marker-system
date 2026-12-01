@@ -116,7 +116,6 @@ export type MappinPart =
   | 'LifepathStreetKid'
   | 'danger'
   | 'codex_character'
-  | 'MapPin'
   | 'QuestSuccess'
   | 'QuestSuccessPopup'
   | 'QuestionMark'
