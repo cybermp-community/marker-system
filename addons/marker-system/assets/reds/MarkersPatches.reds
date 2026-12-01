@@ -39,6 +39,12 @@ public func ApplyZoomFlags(data: ref<MarkersMappinData>) -> Void {
   };
   this.inZoomLevel = visible;
   this.isVisibleInFilterAndZoom = visible;
+  // The controller recomputes its own flags every frame, so the state above is
+  // advisory; opacity on the icon is what actually hides it.
+  let icon = inkWidgetRef.Get(this.iconWidget);
+  if IsDefined(icon) {
+    icon.SetOpacity(visible ? 1.0 : 0.0);
+  };
 }
 
 /** Hides the marker in 3D once the player is outside its range. */
