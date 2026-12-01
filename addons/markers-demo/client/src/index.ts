@@ -1,12 +1,49 @@
 /**
  * Test driver for the markers addon. Every call goes through
- * `mp.game.MarkersBridge`, which is the public contract.
+ * `mp.game.MarkersBridge`, which is the public contract — the addon is
+ * REDscript only, and its animation runs in the game, not here.
  *
  * It registers one marker per atlas texture part on a 6-wide grid 25 m apart,
  * plus an animation row and the five Heywood capture points.
  */
 const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
 const GRID_STEP = 25;
+const GRID_COLUMNS = 6;
+const SURFACE_MASK = 7;
+const ENABLE_SPAWN = true;
+
+/** Texture parts of the vanilla `mappin_icons.inkatlas`. */
+const PARTS = [
+  'apartment',
+  'dynamic_event',
+  'wait',
+  'outpost',
+  'Hit',
+  'Allow',
+  'BackOut',
+  'asterix',
+  'map_bounty',
+  'Distract',
+  'TakeControl',
+  'Techie',
+  'Solo',
+  'Netrunner',
+  'GetIn',
+  'devil_horns',
+  'Cool',
+  'Reflex',
+  'LifepathCorpo',
+  'LifepathNomad',
+  'LifepathStreetKid',
+  'danger',
+  'codex_character',
+  'MapPin',
+  'QuestSuccess',
+  'QuestSuccessPopup',
+  'QuestionMark',
+  'FastTravel',
+  'Dogtown',
+];
 
 const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
   { id: 'pt-glen-1', x: -1907.05, y: -986.437, z: 8.6 },
@@ -16,14 +53,12 @@ const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
   { id: 'pt-vista', x: -894.576, y: -338.96, z: 16.0 },
 ];
 
-const POINT_COLORS = [0xff00ffff, 0xffff0000, 0xff00ff00, 0xff0000ff, 0xffff8000];
-const ENABLE_SPAWN = true;
-const SURFACE_MASK = 7;
+const POINT_COLORS = ['#00ffff', '#ff0000', '#00ff00', '#0000ff', '#ff8000'];
 
 interface DemoKey {
   at: number;
-  color?: number;
-  scale?: number;
+  color: string;
+  scale: number;
   rotation?: number;
   easing?: number;
 }
@@ -32,11 +67,11 @@ interface DemoMarker {
   id: string;
   title: string;
   description?: string;
-  icon?: string;
+  icon: string;
   x: number;
   y: number;
   z: number;
-  color: number;
+  color: string;
   scale?: number;
   distance?: number;
   zoom?: { min: number; max: number };
@@ -44,18 +79,10 @@ interface DemoMarker {
   durationMs: number;
   loop?: boolean;
   throughWalls?: boolean;
-  textureId?: string;
 }
 
-import { MAPPIN_PARTS } from 'gangwar-markers-shared';
-
-/**
- * One marker per atlas part, on a 6-wide grid 25 m apart: every icon the game
- * can draw on the world map, the minimap and 3D.
- */
-const GRID_COLUMNS = 6;
-
-const iconMarkers: DemoMarker[] = MAPPIN_PARTS.map((part, index) => ({
+/** One marker per atlas part: every icon the game draws on all three surfaces. */
+const iconMarkers: DemoMarker[] = PARTS.map((part, index) => ({
   id: `part-${part}`,
   title: part,
   description: `mappin_icons part: ${part}`,
@@ -63,47 +90,74 @@ const iconMarkers: DemoMarker[] = MAPPIN_PARTS.map((part, index) => ({
   x: ANCHOR.x + GRID_STEP * (index % GRID_COLUMNS),
   y: ANCHOR.y - GRID_STEP * Math.floor(index / GRID_COLUMNS),
   z: ANCHOR.z,
-  color: POINT_COLORS[index % POINT_COLORS.length] ?? 0xffffffff,
+  color: POINT_COLORS[index % POINT_COLORS.length] ?? '#ffffff',
   keys: [],
   durationMs: 0,
   throughWalls: true,
 }));
 
-/** Animation checks, one row behind the grid. */
+/** Animation checks: REDscript samples these keyframes every frame. */
 const animationMarkers: DemoMarker[] = [
   {
     id: 'fx-pulse',
     title: 'Pulse',
-    textureId: 'MappinIcons.QuestMappin',
+    description: 'scale 1 -> 1.6 -> 1, sine easing',
+    icon: 'outpost',
     x: ANCHOR.x,
     y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
-    color: 0xffff0000,
+    color: '#ff0000',
     durationMs: 1200,
-    keys: [],
+    keys: [
+      { at: 0, color: '#ff0000', scale: 1, easing: 4 },
+      { at: 0.5, color: '#ff0000', scale: 1.6, easing: 4 },
+      { at: 1, color: '#ff0000', scale: 1, easing: 4 },
+    ],
     throughWalls: true,
   },
   {
     id: 'fx-blink',
     title: 'Blink',
-    description: 'blue <-> yellow every 500 ms',
-    textureId: 'MappinIcons.DropPointMappin',
+    description: 'blue <-> yellow every 1 s',
+    icon: 'dynamic_event',
     x: ANCHOR.x + GRID_STEP,
     y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
-    color: 0xff0000ff,
+    color: '#0000ff',
     durationMs: 2000,
-    keys: [],
+    keys: [
+      { at: 0, color: '#0000ff', scale: 1, easing: 0 },
+      { at: 0.5, color: '#ffff00', scale: 1, easing: 0 },
+      { at: 1, color: '#0000ff', scale: 1, easing: 0 },
+    ],
+    throughWalls: true,
+  },
+  {
+    id: 'fx-fade',
+    title: 'Fade in',
+    description: 'one-shot, step easing',
+    icon: 'wait',
+    x: ANCHOR.x + GRID_STEP * 2,
+    y: ANCHOR.y + GRID_STEP,
+    z: ANCHOR.z,
+    color: '#ffffff',
+    durationMs: 3000,
+    loop: false,
+    keys: [
+      { at: 0, color: '#333333', scale: 0.6, easing: 3 },
+      { at: 1, color: '#ffffff', scale: 1.4, easing: 3 },
+    ],
     throughWalls: true,
   },
   {
     id: 'fx-near',
     title: 'Near only',
-    textureId: 'MappinIcons.FastTravelMappin',
-    x: ANCHOR.x + GRID_STEP * 2,
+    description: 'visible within 30 m',
+    icon: 'Hit',
+    x: ANCHOR.x + GRID_STEP * 3,
     y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
-    color: 0xffffffff,
+    color: '#ffffff',
     distance: 30,
     keys: [],
     durationMs: 0,
@@ -112,11 +166,11 @@ const animationMarkers: DemoMarker[] = [
   {
     id: 'fx-zoomed',
     title: 'Zoom 2..4',
-    textureId: 'MappinIcons.NPCMappin',
-    x: ANCHOR.x + GRID_STEP * 3,
+    icon: 'Allow',
+    x: ANCHOR.x + GRID_STEP * 4,
     y: ANCHOR.y + GRID_STEP,
     z: ANCHOR.z,
-    color: 0xff8000ff,
+    color: '#ff8000',
     zoom: { min: 2, max: 4 },
     keys: [],
     durationMs: 0,
@@ -131,14 +185,14 @@ const markers: DemoMarker[] = [
     id: point.id,
     title: `Point ${index + 1}`,
     description: index === 0 ? 'First capture point' : undefined,
+    icon: 'outpost',
     x: point.x,
     y: point.y,
     z: point.z,
-    color: POINT_COLORS[index % POINT_COLORS.length] ?? 0xffffffff,
+    color: POINT_COLORS[index % POINT_COLORS.length] ?? '#ffffff',
     keys: [],
     durationMs: 0,
     throughWalls: true,
-    textureId: 'MappinIcons.QuestMappin',
   })),
 ];
 
@@ -148,7 +202,7 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     marker.id,
     marker.title,
     marker.description ?? '',
-    marker.icon ?? 'apartment',
+    marker.icon,
     marker.x,
     marker.y,
     marker.z,
@@ -165,33 +219,20 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     marker.durationMs,
   );
   bridge.Flags(marker.id, marker.loop ?? true, marker.throughWalls ?? true);
-  bridge.Texture(marker.id, marker.textureId ?? 'MappinIcons.GenericDeviceMappin');
+  for (const key of marker.keys) {
+    bridge.Key(marker.id, key.at, key.color, key.scale, key.rotation ?? 0, key.easing ?? 0);
+  }
   const ok = bridge.Commit(marker.id);
   console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
 }
 
 /**
- * The demo drives animation the way the old project did: a timer picks the
- * value and `Paint` writes it; REDscript refreshes every bound controller.
- */
-function startAnimation(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
-  const start = Date.now();
-  setInterval(() => {
-    const now = Date.now() - start;
-    const pulse = 1 + 0.5 * (1 - Math.cos((2 * Math.PI * now) / 1200));
-    bridge.Paint('fx-pulse', 0xffff0000, pulse, 0);
-    bridge.Paint('fx-blink', Math.floor(now / 500) % 2 === 0 ? 0xff0000ff : 0xffffff00, 1, 0);
-  }, 100);
-}
-
-/**
- * Registers the markers one by one, 1.5s apart and each logged before it goes
+ * Registers the markers one by one, 400 ms apart and each logged before it goes
  * in, so a crash names the marker. The teleport runs last: the markers are
  * already in and the console has their status before the client can die.
  */
 function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
-  startAnimation(bridge);
   for (const [index, marker] of markers.entries()) {
     setTimeout(() => {
       try {

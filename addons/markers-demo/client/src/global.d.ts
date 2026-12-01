@@ -16,7 +16,7 @@ export interface MarkersBridgeDemo {
     x: number,
     y: number,
     z: number,
-    color: number,
+    color: string,
   ): boolean;
   Style(
     id: string,
@@ -32,15 +32,14 @@ export interface MarkersBridgeDemo {
   Commit(id: string): boolean;
   Texture(id: string, name: string): boolean;
   Paint(id: string, color: number, scale: number, rotation: number): boolean;
-  SetKey(
+  Key(
     id: string,
-    index: number,
     at: number,
-    color: number,
+    color: string,
     scale: number,
     rotation: number,
     easing: number,
-  ): void;
+  ): boolean;
   Remove(id: string): void;
   SetVisible(id: string, visible: boolean): void;
   Clear(): void;

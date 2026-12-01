@@ -48,7 +48,7 @@ public class MarkersBridge extends IScriptable {
     return system.SetTextureId(id, name);
   }
 
-  public static func Key(id: String, at: Float, color: Uint32, scale: Float, rotation: Float, easing: Int32) -> Bool {
+  public static func Key(id: String, at: Float, color: String, scale: Float, rotation: Float, easing: Int32) -> Bool {
     let system = MarkersSystem.Get();
     if !IsDefined(system) {
       return false;

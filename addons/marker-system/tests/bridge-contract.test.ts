@@ -13,9 +13,7 @@ function stripComments(source: string): string {
 const reds = stripComments(
   readFileSync(resolve(here, '../assets/reds/MarkersBridge.reds'), 'utf8'),
 );
-const declarations = stripComments(readFileSync(resolve(here, '../shared/src/reds.ts'), 'utf8'));
-const publishedTypes = stripComments(readFileSync(resolve(here, '../types/index.d.ts'), 'utf8'));
-const clientPort = stripComments(readFileSync(resolve(here, '../client/src/client.ts'), 'utf8'));
+const publishedTypes = stripComments(readFileSync(resolve(here, '../shared/src/index.ts'), 'utf8'));
 
 function names(params: string): string[] {
   return params
@@ -42,6 +40,7 @@ const expected: Record<string, string[]> = {
   Flags: ['id', 'loop', 'throughWalls'],
   Commit: ['id'],
   Texture: ['id', 'name'],
+  Key: ['id', 'at', 'color', 'scale', 'rotation', 'easing'],
   Paint: ['id', 'color', 'scale', 'rotation'],
   Remove: ['id'],
   SetVisible: ['id', 'visible'],
@@ -56,15 +55,9 @@ test('the REDscript bridge matches the contract argument lists', () => {
   }
 });
 
-test('the shared declarations match the REDscript bridge', () => {
-  for (const [method, order] of Object.entries(expected)) {
-    if (method === 'Probe') continue;
-    assert.deepEqual(
-      declaredNames(declarations, method, 'shared/src/reds.ts'),
-      order,
-      `shared/src/reds.ts ${method}`,
-    );
-  }
+test('the published types are the shared declarations', () => {
+  const types = stripComments(readFileSync(resolve(here, '../types/index.d.ts'), 'utf8'));
+  assert.match(types, /export \* from '\.\.\/shared\/src\/index';/);
 });
 
 test('the published types pin the same order', () => {
@@ -72,27 +65,7 @@ test('the published types pin the same order', () => {
     assert.deepEqual(
       declaredNames(publishedTypes, method, 'types/index.d.ts'),
       order,
-      `types/index.d.ts ${method}`,
-    );
-  }
-});
-
-test('the client port sends the arguments in that order', () => {
-  for (const method of [
-    'Begin',
-    'Style',
-    'Flags',
-    'Commit',
-    'Texture',
-    'Paint',
-    'Remove',
-    'SetVisible',
-    'Clear',
-  ]) {
-    assert.deepEqual(
-      declaredNames(clientPort, method, 'client/src/client.ts'),
-      expected[method],
-      `client/src/client.ts ${method}`,
+      `shared/src/index.ts ${method}`,
     );
   }
 });
@@ -106,6 +79,10 @@ test('no bridge method takes more than eight arguments', () => {
       `MarkersBridge.${method} takes ${redsNames(method).length} arguments`,
     );
   }
+});
+
+test('the contract version is 5', () => {
+  assert.match(reds, /func GetVersion\(\) -> Int32 \{\s*return 5;/);
 });
 
 test('the order reader catches a mismatch instead of passing silently', () => {

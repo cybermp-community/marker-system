@@ -229,7 +229,7 @@ public class MarkersSystem extends ScriptableSystem {
   }
 
   /** Appends a keyframe; `at` is clamped to 0..1 so the span can never be negative. */
-  public func AddKey(id: String, at: Float, color: Uint32, scale: Float, rotation: Float, easing: Int32) -> Bool {
+  public func AddKey(id: String, at: Float, color: String, scale: Float, rotation: Float, easing: Int32) -> Bool {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if !IsDefined(record) {
       return false;
@@ -242,7 +242,7 @@ public class MarkersSystem extends ScriptableSystem {
     if key.at > 1.0 {
       key.at = 1.0;
     };
-    key.color = color;
+    key.color = MarkersColor.Parse(color);
     key.scale = scale;
     key.rotation = rotation;
     key.easing = easing;
