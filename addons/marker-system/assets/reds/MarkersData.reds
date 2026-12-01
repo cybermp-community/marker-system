@@ -40,10 +40,6 @@ public class MarkersMappinData extends GameplayRoleMappinData {
     ArrayPush(this.views, view);
   }
 
-  /**
-   * Values for the current frame: the stored base values, or the keyframe pair
-   * around the current phase, eased. Called once per frame per surface.
-   */
   /** True when the marker is inside its own 3D range (`distance <= 0` = no limit). */
   public func IsWithinDistance(player: Vector4) -> Bool {
     if this.distance <= 0.0 {
@@ -52,6 +48,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
     return Vector4.Distance(this.position, player) <= this.distance;
   }
 
+  /** Uses the base style when there are no keys or no positive duration. */
   public func Sample(out color: Uint32, out scale: Float, out rotation: Float) -> Void {
     color = this.color;
     scale = this.scale;
@@ -149,7 +146,7 @@ public abstract class MarkersColor {
     return StrFindFirst("0123456789abcdef", StrMid(hex, index, 1));
   }
 
-  /** `#rgb`, `#rrggbb` or `#rrggbbaa`; anything else is white. */
+  /** Packs RGB or RGBA hex as ARGB. Invalid input returns opaque white. */
   public static func Parse(text: String) -> Uint32 {
     let hex: String = text;
     if StrBeginsWith(hex, "#") {

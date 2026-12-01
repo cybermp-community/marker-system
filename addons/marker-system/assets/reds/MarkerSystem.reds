@@ -1,11 +1,6 @@
 /**
- * The addon's public contract. Any resource with `use_game_natives = true`
- * calls these methods through `mp.game.MarkerSystem`; argument order is
- * pinned by `tests/bridge-contract.test.ts`.
- *
- * Every method carries at most eight arguments: the JS bridge crashes the
- * client on long argument lists, so a marker is described in four short calls —
- * Begin, Style, Flags, Commit — instead of one wide Upsert.
+ * Client resources call this class through `mp.game.MarkerSystem`.
+ * Keep each method within the bridge's tested limit of eight arguments.
  */
 public class MarkerSystem extends IScriptable {
   public static func Probe() -> String {
@@ -68,7 +63,7 @@ public class MarkerSystem extends IScriptable {
     return system.CommitMarker(id);
   }
 
-  /** One-off change outside the timeline; the timeline itself runs in REDscript. */
+  /** Changes the base style. A timeline with keyframes and a positive duration takes precedence. */
   public static func Paint(id: String, color: Uint32, scale: Float, rotation: Float) -> Bool {
     let system = MarkerRegistry.Get();
     if !IsDefined(system) {

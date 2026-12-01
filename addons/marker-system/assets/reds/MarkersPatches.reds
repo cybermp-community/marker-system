@@ -7,8 +7,6 @@ public class MarkersPatchesUtil extends IScriptable {
   }
 }
 
-/** Tint and scale only: used where the engine draws the TweakDB icon itself. */
-/** Map and minimap draw an atlas texture part; 3D draws the TweakDB icon. */
 @addMethod(BaseMappinBaseController)
 protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
   let icon = inkWidgetRef.Get(this.iconWidget);
@@ -43,8 +41,7 @@ public func ApplyZoomFlags(data: ref<MarkersMappinData>) -> Void {
   data.lastZoomVisible = visible;
   this.inZoomLevel = visible;
   this.isVisibleInFilterAndZoom = visible;
-  // The map's own hide/show animation is what actually moves the mappin; the
-  // flags above only tell it what state it should land in.
+  // Changing the flags alone does not hide or show the marker.
   this.PlayHideShowAnim();
 }
 
@@ -59,7 +56,6 @@ protected func ApplyDistanceVisibility(data: ref<MarkersMappinData>) -> Void {
   inkWidgetRef.SetVisible(this.iconWidget, data.IsWithinDistance(player.GetWorldPosition()));
 }
 
-/** Tint and scale, applied from the sampled timeline values. */
 @addMethod(BaseMappinBaseController)
 protected func ApplyMarkersValues(color: Uint32, scale: Float, rotation: Float) -> Void {
   let icon = inkWidgetRef.Get(this.iconWidget);
@@ -76,12 +72,7 @@ protected func ApplyMarkersValues(color: Uint32, scale: Float, rotation: Float) 
 }
 
 
-/** First bind, before any tick arrives. */
-/**
- * 3D icons: the vanilla body re-applies the TweakDB icon, so for our markers it
- * is skipped entirely — that is what the mod does, and the only way the atlas
- * part survives in 3D.
- */
+/** Skip the vanilla icon update for custom markers to keep their atlas part in 3D. */
 @wrapMethod(GameplayMappinController)
 private func UpdateIcon() -> Void {
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
@@ -120,8 +111,6 @@ private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out int
     this.isVisibleInFilterAndZoom = false;
     return;
   };
-  // Inside its range a marker reads at full strength: the map dims unselected
-  // mappins, which makes a field of ours look half broken.
   opacity = 1.0;
 }
 
@@ -180,9 +169,8 @@ public final func UnselectMappin() -> Void {
 }
 
 /**
- * The mod's own minimap hook, ported as-is: it replaces `Update` instead of
- * wrapping it, because the vanilla body has to keep running for other mappins.
- * Our markers take the custom branch; everything else keeps the vanilla path.
+ * Custom markers use the atlas path instead of the device icon and effect area.
+ * The replacement retains the device marker logic for other mappins.
  */
 @replaceMethod(MinimapDeviceMappinController)
 protected func Update() -> Void {
@@ -226,7 +214,6 @@ protected cb func OnUpdate() -> Bool {
   let result: Bool = wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
-    // The mod's own line: the vanilla scanning diamond sits on top of the icon.
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
     data.Refresh();
   };
@@ -252,8 +239,7 @@ protected cb func OnUpdate() -> Bool {
   let result: Bool = wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
-    // The mod hid the scanning diamond; the quest controller also draws a
-    // selector diamond and a portal icon on top of the mappin icon.
+    // Both quest overlays sit on top of the custom icon.
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
     inkWidgetRef.SetVisible(this.m_selector, false);
     data.Refresh();
@@ -261,7 +247,6 @@ protected cb func OnUpdate() -> Bool {
   return result;
 }
 
-/** Closing the map drops the zoom level, the way the old project did. */
 @wrapMethod(WorldMapMenuGameController)
 protected cb func OnEntityDetached() -> Bool {
   let system = MarkerRegistry.Get();
@@ -272,10 +257,8 @@ protected cb func OnEntityDetached() -> Bool {
 }
 
 /**
- * Tooltip text for our markers. The vanilla path falls back to "Unknown" when
- * the mappin has no caption, so an empty declaration hides the whole tooltip;
- * a title alone hides the description line, and both are printed when both
- * are declared.
+ * The vanilla tooltip uses "Unknown" for untitled markers. Hide it when both
+ * custom text fields are empty.
  */
 @wrapMethod(WorldMapTooltipController)
 public func SetData(const data: script_ref<WorldMapTooltipData>, menu: ref<WorldMapMenuGameController>) -> Void {

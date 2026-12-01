@@ -1,4 +1,3 @@
-/** Re-arms itself: the only per-frame driver the addon needs. */
 public class MarkerTickCallback extends DelayCallback {
   public func Call() -> Void {
     let system: ref<MarkerRegistry> = MarkerRegistry.Get();
@@ -27,7 +26,7 @@ public class MarkerRegistry extends ScriptableSystem {
     return container.Get(n"MarkerRegistry") as MarkerRegistry;
   }
 
-  /** Monotonic seconds since the game instance started: the animation clock. */
+  /** Animation time in game-simulation seconds. */
   public static func NowSeconds() -> Float {
     return EngineTime.ToFloat(GameInstance.GetSimTime(GetGameInstance()));
   }
@@ -54,7 +53,7 @@ public class MarkerRegistry extends ScriptableSystem {
     delay.DelayCallback(new MarkerTickCallback(), 0.05, false);
   }
 
-  /** One animation step for every marker that has a timeline. */
+  /** Refreshes markers with an animation, distance limit, or zoom bounds. */
   public func Tick() -> Void {
     this.ScheduleTick();
     for record in this.m_records {
@@ -175,7 +174,6 @@ public class MarkerRegistry extends ScriptableSystem {
     return true;
   }
 
-  /** One-off change outside the timeline: recolour, rescale, rotate. */
   public func PaintMarker(id: String, color: Uint32, scale: Float, rotation: Float) -> Bool {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if !IsDefined(record) {
@@ -230,10 +228,7 @@ public class MarkerRegistry extends ScriptableSystem {
     ArrayClear(this.m_records);
   }
 
-  /**
-   * Any TweakDB mappin icon by name (`MappinIcons.*`), including records added
-   * by other mods. This is the icon every surface draws.
-   */
+  /** Stores a TweakDB icon ID. The custom renderers use the atlas part instead. */
   public func SetTextureId(id: String, name: String) -> Bool {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if !IsDefined(record) {
@@ -274,7 +269,7 @@ public class MarkerRegistry extends ScriptableSystem {
     return t;
   }
 
-  /** Appends a keyframe; `at` is clamped to 0..1 so the span can never be negative. */
+  /** Clamps `at` to 0..1. Callers must supply keyframes in ascending order. */
   public func AddKey(id: String, at: Float, color: String, scale: Float, rotation: Float, easing: Int32) -> Bool {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if !IsDefined(record) {
@@ -297,7 +292,6 @@ public class MarkerRegistry extends ScriptableSystem {
     return true;
   }
 
-  /** Diagnostics for the in-game ladder: how many markers and keyframes exist. */
   public func Describe() -> String {
     let keys: Int32 = 0;
     let animated: Int32 = 0;
@@ -329,7 +323,7 @@ public class MarkerRegistry extends ScriptableSystem {
     };
   }
 
-  /** The map was closed: forget the level so the next open recomputes it. */
+  /** Force a refresh even if the map reopens at the same zoom level. */
   public func ResetZoom() -> Void {
     this.hasZoom = false;
     for record in this.m_records {
@@ -380,9 +374,7 @@ public class MarkerRegistry extends ScriptableSystem {
   }
 
   /**
-   * One definition for every marker, the way the mod that worked did it: a
-   * variant maps to a single definition, and several definitions on one variant
-   * stop the world-map filter group from resolving.
+   * The world-map filter group needs a single mappin definition for this variant.
    */
   private static func MappinTypeFor() -> TweakDBID {
     return t"Mappins.MarkersMappinDefinition";
