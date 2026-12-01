@@ -8,6 +8,21 @@ public class MarkersPatchesUtil extends IScriptable {
 }
 
 /** Tint and scale only: used where the engine draws the TweakDB icon itself. */
+/** Map and minimap draw an atlas texture part; 3D draws the TweakDB icon. */
+@addMethod(BaseMappinBaseController)
+protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
+  let icon = inkWidgetRef.Get(this.iconWidget);
+  if !IsDefined(icon) {
+    return;
+  };
+  data.Bind(this);
+  inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
+  inkImageRef.SetTexturePart(this.iconWidget, data.icon);
+  icon.UnbindProperty(n"tintColor");
+  icon.SetTintColor(new HDRColor(MarkersColor.Red(data.color), MarkersColor.Green(data.color), MarkersColor.Blue(data.color), 1.0));
+  icon.SetScale(new Vector2(data.scale, data.scale));
+}
+
 @addMethod(BaseMappinBaseController)
 protected func ApplyMarkersTint(data: ref<MarkersMappinData>) -> Void {
   let icon = inkWidgetRef.Get(this.iconWidget);
@@ -27,7 +42,7 @@ private func UpdateIcon() -> Void {
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
-    this.ApplyMarkersTint(data);
+    this.ApplyMarkersView(data);
   };
 }
 
@@ -36,7 +51,7 @@ protected func UpdateIcon() -> Void {
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
-    this.ApplyMarkersTint(data);
+    this.ApplyMarkersView(data);
   };
 }
 
@@ -115,7 +130,7 @@ protected func Update() -> Void {
   if IsDefined(gameplayRoleData) && gameplayRoleData.m_showOnMiniMap {
     let custom = gameplayRoleData as MarkersMappinData;
     if IsDefined(custom) {
-      this.ApplyMarkersTint(custom);
+      this.ApplyMarkersView(custom);
       this.SetEffectAreaRadius(0.00);
       this.SetForceHide(false);
       return;
@@ -157,7 +172,7 @@ protected func Update() -> Void {
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
-    this.ApplyMarkersTint(data);
+    this.ApplyMarkersView(data);
   };
 }
 

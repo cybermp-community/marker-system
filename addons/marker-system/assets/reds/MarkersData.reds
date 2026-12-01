@@ -42,7 +42,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
         if !IsDefined(mappin) || (mappin.GetScriptData() as MarkersMappinData) != this {
           ArrayErase(this.views, index);
         } else {
-          view.ApplyMarkersTint(this);
+          view.ApplyMarkersView(this);
         };
       };
       index = index - 1;

@@ -32,6 +32,7 @@ interface DemoMarker {
   id: string;
   title: string;
   description?: string;
+  icon?: string;
   x: number;
   y: number;
   z: number;
@@ -58,13 +59,17 @@ const ICON_GROUPS = [
 ] as const;
 
 const GROUP_COLORS = [0xffff0000, 0xff00ff00, 0xff0000ff, 0xffffff00];
+
+/** Atlas part for the map and the minimap; `textureId` covers 3D. */
+const GROUP_ATLAS = ['apartment', 'dynamic_event', 'outpost', 'wait'];
 const PER_GROUP = 4;
 
 const iconMarkers: DemoMarker[] = ICON_GROUPS.flatMap((textureId, group) =>
   Array.from({ length: PER_GROUP }, (_, member) => ({
     id: `g${group + 1}-${member + 1}`,
     title: `${String.fromCharCode(65 + group)}${member + 1}`,
-    description: textureId,
+    description: `${textureId} / atlas ${GROUP_ATLAS[group]}`,
+    icon: GROUP_ATLAS[group] ?? 'apartment',
     x: ANCHOR.x + GRID_STEP * group,
     y: ANCHOR.y - GRID_STEP * member,
     z: ANCHOR.z,
@@ -155,7 +160,7 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     marker.id,
     marker.title,
     marker.description ?? '',
-    'MappinIcons.GenericDeviceMappin',
+    marker.icon ?? 'apartment',
     marker.x,
     marker.y,
     marker.z,
