@@ -20,29 +20,6 @@ protected func ApplyMarkersTint(data: ref<MarkersMappinData>) -> Void {
   icon.SetScale(new Vector2(data.scale, data.scale));
 }
 
-@addMethod(BaseMappinBaseController)
-protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
-  let system = MarkersSystem.Get();
-  if !IsDefined(system) {
-    return;
-  };
-  let icon = inkWidgetRef.Get(this.iconWidget);
-  if !IsDefined(icon) {
-    return;
-  };
-  data.Bind(this);
-  // The caller's timer decides the values: `Paint` writes them and refresh
-  // applies them to every bound controller, exactly like the old project.
-  let red: Float = MarkersColor.Red(data.color);
-  let green: Float = MarkersColor.Green(data.color);
-  let blue: Float = MarkersColor.Blue(data.color);
-  // Exactly what worked in the old project: atlas, texture part, tint, scale.
-  inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
-  inkImageRef.SetTexturePart(this.iconWidget, data.icon);
-  icon.UnbindProperty(n"tintColor");
-  icon.SetTintColor(new HDRColor(red, green, blue, 1.0));
-  icon.SetScale(new Vector2(data.scale, data.scale));
-}
 
 /** First bind, before any tick arrives. */
 @wrapMethod(GameplayMappinController)
@@ -59,7 +36,7 @@ protected func UpdateIcon() -> Void {
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
-    this.ApplyMarkersView(data);
+    this.ApplyMarkersTint(data);
   };
 }
 
@@ -103,7 +80,7 @@ public final func SelectMappin() -> Void {
       this.m_selectAnim.Stop();
       this.m_selectAnim = null;
     };
-    this.ApplyMarkersView(data);
+    this.ApplyMarkersTint(data);
   };
 }
 
@@ -116,7 +93,7 @@ public final func UnselectMappin() -> Void {
       this.m_selectAnim.Stop();
       this.m_selectAnim = null;
     };
-    this.ApplyMarkersView(data);
+    this.ApplyMarkersTint(data);
   };
 }
 
@@ -138,7 +115,7 @@ protected func Update() -> Void {
   if IsDefined(gameplayRoleData) && gameplayRoleData.m_showOnMiniMap {
     let custom = gameplayRoleData as MarkersMappinData;
     if IsDefined(custom) {
-      this.ApplyMarkersView(custom);
+      this.ApplyMarkersTint(custom);
       this.SetEffectAreaRadius(0.00);
       this.SetForceHide(false);
       return;
@@ -169,18 +146,18 @@ protected cb func OnUpdate() -> Bool {
   if IsDefined(data) {
     // The mod's own line: the vanilla scanning diamond sits on top of the icon.
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
-    this.ApplyMarkersView(data);
+    this.ApplyMarkersTint(data);
   };
   return result;
 }
 
-/** Generic minimap mappins (the vanilla diamond) run through the base controller. */
+/** Generic minimap mappins run through the base controller. */
 @wrapMethod(BaseMinimapMappinController)
 protected func Update() -> Void {
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
-    this.ApplyMarkersView(data);
+    this.ApplyMarkersTint(data);
   };
 }
 
