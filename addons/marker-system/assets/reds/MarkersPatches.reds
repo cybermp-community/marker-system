@@ -107,14 +107,45 @@ public final func UnselectMappin() -> Void {
   };
 }
 
-/** Minimap icons are re-applied every frame: this is the mod's own hook. */
-@wrapMethod(MinimapDeviceMappinController)
+/**
+ * The mod's own minimap hook, ported as-is: it replaces `Update` instead of
+ * wrapping it, because the vanilla body has to keep running for other mappins.
+ * Our markers take the custom branch; everything else keeps the vanilla path.
+ */
+@replaceMethod(MinimapDeviceMappinController)
 protected func Update() -> Void {
-  wrappedMethod();
-  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
-  if IsDefined(data) {
-    this.ApplyMarkersView(data);
+  let gameplayRoleData: ref<GameplayRoleMappinData>;
+  let iconID: TweakDBID;
+  let isIconIDValid: Bool;
+  let shouldShowEffectArea: Bool;
+  let shouldShowMappin: Bool;
+  let texturePart: CName;
+  super.Update();
+  gameplayRoleData = this.GetVisualData();
+  if IsDefined(gameplayRoleData) && gameplayRoleData.m_showOnMiniMap {
+    let custom = gameplayRoleData as MarkersMappinData;
+    if IsDefined(custom) {
+      this.ApplyMarkersView(custom);
+      this.SetEffectAreaRadius(0.00);
+      this.SetForceHide(false);
+      return;
+    };
+    iconID = gameplayRoleData.m_textureID;
+    isIconIDValid = TDBID.IsValid(iconID);
+    if isIconIDValid {
+      this.SetTexture(this.iconWidget, iconID);
+    } else {
+      texturePart = this.GetTexturePartForDeviceEffect(gameplayRoleData.m_gameplayRole);
+      inkImageRef.SetTexturePart(this.iconWidget, texturePart);
+      isIconIDValid = NotEquals(texturePart, n"None");
+    };
+    shouldShowMappin = isIconIDValid;
+  } else {
+    shouldShowMappin = false;
   };
+  shouldShowEffectArea = shouldShowMappin && (gameplayRoleData.m_isCurrentTarget || gameplayRoleData.m_isTagged);
+  this.SetEffectAreaRadius(shouldShowEffectArea ? gameplayRoleData.m_range : 0.00);
+  this.SetForceHide(!shouldShowMappin);
 }
 
 /** 3D world mappins tick through `OnUpdate`. */
@@ -138,4 +169,19 @@ protected func Update() -> Void {
   if IsDefined(data) {
     this.ApplyMarkersView(data);
   };
+}
+
+/**
+ * Quest-flavoured mappins (our variant is a quest variant) are drawn by
+ * `QuestMappinController`, which owns the scanning diamond.
+ */
+@wrapMethod(QuestMappinController)
+protected cb func OnUpdate() -> Bool {
+  let result: Bool = wrappedMethod();
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) {
+    inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
+    this.ApplyMarkersView(data);
+  };
+  return result;
 }
