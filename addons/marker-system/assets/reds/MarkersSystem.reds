@@ -309,8 +309,22 @@ public class MarkersSystem extends ScriptableSystem {
   }
 
   public func SetZoomLevel(level: Int32) -> Void {
+    if this.hasZoom && this.zoomLevel == level {
+      return;
+    };
     this.zoomLevel = level;
     this.hasZoom = true;
+    for record in this.m_records {
+      record.data.Refresh();
+    };
+  }
+
+  /** The map was closed: forget the level so the next open recomputes it. */
+  public func ResetZoom() -> Void {
+    this.hasZoom = false;
+    for record in this.m_records {
+      record.data.lastZoomVisible = !record.data.lastZoomVisible;
+    };
   }
 
   public func IsZoomVisible(data: ref<MarkersMappinData>) -> Bool {

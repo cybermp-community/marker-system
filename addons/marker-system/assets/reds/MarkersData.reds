@@ -22,6 +22,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let surfaceMask: Int32;
   public let visible: Bool;
   public let position: Vector4;
+  public let lastZoomVisible: Bool;
   public let durationMs: Float;
   public let keys: array<ref<MarkersKey>>;
   public let loop: Bool;
@@ -137,6 +138,7 @@ public class MarkersRecord {
   public let mappin: NewMappinID;
   public let data: ref<MarkersMappinData>;
   public let position: Vector4;
+  public let lastZoomVisible: Bool;
   public let active: Bool;
   public let registered: Bool;
   public let registeredMask: Int32;

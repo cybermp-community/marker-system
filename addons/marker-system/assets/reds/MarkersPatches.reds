@@ -37,14 +37,15 @@ public func ApplyZoomFlags(data: ref<MarkersMappinData>) -> Void {
   if IsDefined(system) && system.HasZoomRange(data) {
     visible = system.IsZoomVisible(data);
   };
+  if Equals(data.lastZoomVisible, visible) {
+    return;
+  };
+  data.lastZoomVisible = visible;
   this.inZoomLevel = visible;
   this.isVisibleInFilterAndZoom = visible;
-  // The controller recomputes its own flags every frame, so the state above is
-  // advisory; opacity on the icon is what actually hides it.
-  let icon = inkWidgetRef.Get(this.iconWidget);
-  if IsDefined(icon) {
-    icon.SetOpacity(visible ? 1.0 : 0.0);
-  };
+  // The map's own hide/show animation is what actually moves the mappin; the
+  // flags above only tell it what state it should land in.
+  this.PlayHideShowAnim();
 }
 
 /** Hides the marker in 3D once the player is outside its range. */
@@ -112,8 +113,15 @@ private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out int
   if !IsDefined(data) {
     return;
   };
-  // Zoom bands are resolved by the engine through the mappin type, so this hook
-  // only beats the map's dimming of unselected mappins.
+  let system = MarkersSystem.Get();
+  if IsDefined(system) && system.HasZoomRange(data) && !system.IsZoomVisible(data) {
+    opacity = 0.0;
+    interactive = false;
+    this.isVisibleInFilterAndZoom = false;
+    return;
+  };
+  // Inside its range a marker reads at full strength: the map dims unselected
+  // mappins, which makes a field of ours look half broken.
   opacity = 1.0;
 }
 
@@ -251,4 +259,14 @@ protected cb func OnUpdate() -> Bool {
     data.Refresh();
   };
   return result;
+}
+
+/** Closing the map drops the zoom level, the way the old project did. */
+@wrapMethod(WorldMapMenuGameController)
+protected cb func OnEntityDetached() -> Bool {
+  let system = MarkersSystem.Get();
+  if IsDefined(system) {
+    system.ResetZoom();
+  };
+  return wrappedMethod();
 }
