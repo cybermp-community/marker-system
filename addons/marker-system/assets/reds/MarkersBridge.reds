@@ -13,10 +13,10 @@ public class MarkersBridge extends IScriptable {
   }
 
   public static func GetVersion() -> Int32 {
-    return 4;
+    return 5;
   }
 
-  public static func Begin(id: String, title: String, description: String, icon: String, x: Float, y: Float, z: Float, color: Uint32) -> Bool {
+  public static func Begin(id: String, title: String, description: String, icon: String, x: Float, y: Float, z: Float, color: String) -> Bool {
     let system = MarkersSystem.Get();
     if !IsDefined(system) {
       return false;
@@ -46,6 +46,14 @@ public class MarkersBridge extends IScriptable {
       return false;
     };
     return system.SetTextureId(id, name);
+  }
+
+  public static func Key(id: String, at: Float, color: Uint32, scale: Float, rotation: Float, easing: Int32) -> Bool {
+    let system = MarkersSystem.Get();
+    if !IsDefined(system) {
+      return false;
+    };
+    return system.AddKey(id, at, color, scale, rotation, easing);
   }
 
   public static func Commit(id: String) -> Bool {

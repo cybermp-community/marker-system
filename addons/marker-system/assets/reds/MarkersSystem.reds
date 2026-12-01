@@ -29,13 +29,18 @@ public class MarkersSystem extends ScriptableSystem {
     return IsDefined(this.m_mappinSystem);
   }
 
-  public func BeginMarker(id: String, title: String, description: String, icon: String, position: Vector4, color: Uint32) -> Bool {
+  public func BeginMarker(id: String, title: String, description: String, icon: String, position: Vector4, color: String) -> Bool {
+    let packed: Uint32 = MarkersColor.Parse(color);
+    let part: String = icon;
+    if StrLen(part) == 0 {
+      part = "apartment";
+    };
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if IsDefined(record) {
       record.data.title = title;
       record.data.description = description;
-      record.data.icon = StringToName(icon);
-      record.data.color = color;
+      record.data.icon = StringToName(part);
+      record.data.color = packed;
       record.position = position;
       return true;
     };
@@ -43,8 +48,8 @@ public class MarkersSystem extends ScriptableSystem {
     data.id = id;
     data.title = title;
     data.description = description;
-    data.icon = StringToName(icon);
-    data.color = color;
+    data.icon = StringToName(part);
+    data.color = packed;
     data.scale = 1.0;
     data.rotation = 0.0;
     data.distance = 100.0;
@@ -77,12 +82,18 @@ public class MarkersSystem extends ScriptableSystem {
       return false;
     };
     record.data.scale = scale;
+    if record.data.scale <= 0.0 {
+      record.data.scale = 1.0;
+    };
     record.data.rotation = rotation;
     record.data.distance = distance;
     record.data.zoomMin = zoomMin;
     record.data.zoomMax = zoomMax;
     record.data.surfaceMask = surfaceMask;
     record.data.durationMs = durationMs;
+    if record.data.durationMs < 0.0 {
+      record.data.durationMs = 0.0;
+    };
     record.data.m_range = distance;
     return true;
   }
@@ -126,6 +137,9 @@ public class MarkersSystem extends ScriptableSystem {
     };
     record.data.color = color;
     record.data.scale = scale;
+    if record.data.scale <= 0.0 {
+      record.data.scale = 1.0;
+    };
     record.data.rotation = rotation;
     record.data.Refresh();
     return true;

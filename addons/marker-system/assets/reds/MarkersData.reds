@@ -120,12 +120,55 @@ public class MarkersRecord {
 }
 
 public abstract class MarkersColor {
+  private static func Nibble(hex: String, index: Int32) -> Int32 {
+    return StrFindFirst("0123456789abcdef", StrMid(hex, index, 1));
+  }
+
+  /** `#rgb`, `#rrggbb` or `#rrggbbaa`; anything else is white. */
+  public static func Parse(text: String) -> Uint32 {
+    let hex: String = text;
+    if StrBeginsWith(hex, "#") {
+      hex = StrAfterFirst(hex, "#");
+    };
+    hex = StrLower(hex);
+    let size: Int32 = StrLen(hex);
+    let red: Int32 = 255;
+    let green: Int32 = 255;
+    let blue: Int32 = 255;
+    let alpha: Int32 = 255;
+    if size == 3 {
+      red = MarkersColor.Nibble(hex, 0) * 17;
+      green = MarkersColor.Nibble(hex, 1) * 17;
+      blue = MarkersColor.Nibble(hex, 2) * 17;
+      if red < 0 || green < 0 || blue < 0 {
+        return 4294967295u;
+      };
+    } else {
+      if size == 6 || size == 8 {
+        if MarkersColor.Nibble(hex, 0) < 0 || MarkersColor.Nibble(hex, 1) < 0 || MarkersColor.Nibble(hex, 2) < 0 || MarkersColor.Nibble(hex, 3) < 0 || MarkersColor.Nibble(hex, 4) < 0 || MarkersColor.Nibble(hex, 5) < 0 {
+          return 4294967295u;
+        };
+        red = MarkersColor.Nibble(hex, 0) * 16 + MarkersColor.Nibble(hex, 1);
+        green = MarkersColor.Nibble(hex, 2) * 16 + MarkersColor.Nibble(hex, 3);
+        blue = MarkersColor.Nibble(hex, 4) * 16 + MarkersColor.Nibble(hex, 5);
+        if size == 8 {
+          if MarkersColor.Nibble(hex, 6) < 0 || MarkersColor.Nibble(hex, 7) < 0 {
+            return 4294967295u;
+          };
+          alpha = MarkersColor.Nibble(hex, 6) * 16 + MarkersColor.Nibble(hex, 7);
+        };
+      } else {
+        return 4294967295u;
+      };
+    };
+    return Cast<Uint32>(alpha) * 16777216u + Cast<Uint32>(red) * 65536u + Cast<Uint32>(green) * 256u + Cast<Uint32>(blue);
+  }
+
   public static func Lerp(from: Uint32, to: Uint32, t: Float) -> Uint32 {
     let red: Float = MarkersColor.Red(from) + (MarkersColor.Red(to) - MarkersColor.Red(from)) * t;
     let green: Float = MarkersColor.Green(from) + (MarkersColor.Green(to) - MarkersColor.Green(from)) * t;
     let blue: Float = MarkersColor.Blue(from) + (MarkersColor.Blue(to) - MarkersColor.Blue(from)) * t;
-    let packed: Uint32 = 4278190080u + Cast<Uint32>(red * 255.0) * 65536u + Cast<Uint32>(green * 255.0) * 256u + Cast<Uint32>(blue * 255.0);
-    return packed;
+    return 4278190080u + Cast<Uint32>(red * 255.0) * 65536u + Cast<Uint32>(green * 255.0) * 256u + Cast<Uint32>(blue * 255.0);
   }
 
   public static func Red(color: Uint32) -> Float {
