@@ -1,15 +1,15 @@
+import { MAPPIN_ICONS } from 'gangwar-markers-shared';
+
 /**
- * Test driver for the markers addon. It does not import `markers`: every call
- * goes through `mp.game.MarkersBridge`, which is the public contract.
+ * Test driver for the markers addon. Every call goes through
+ * `mp.game.MarkersBridge`, which is the public contract.
  *
- * Two groups: every texture part the old capture points used, spread 25 m
- * apart so they do not clump on the world map, and the five Heywood capture
- * points themselves.
+ * It registers one marker per TweakDB mappin icon the game ships, on a 6-wide
+ * grid 25 m apart, plus the five Heywood capture points.
  */
 const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
-
-/** Texture parts the old capture points used, from mappin_icons.inkatlas. */
-const CAPTURE_ICONS = ['apartment', 'dynamic_event', 'wait', 'outpost', 'Hit', 'Allow', 'BackOut'];
+const GRID_COLUMNS = 6;
+const GRID_STEP = 25;
 
 const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
   { id: 'pt-glen-1', x: -1907.05, y: -986.437, z: 8.6 },
@@ -20,12 +20,7 @@ const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
 ];
 
 const POINT_COLORS = [0xff00ffff, 0xffff0000, 0xff00ff00, 0xff0000ff, 0xffff8000];
-
-// Teleport to the anchor after the markers are in, so the 3D and minimap
-// surfaces can be checked where the map is inspected.
 const ENABLE_SPAWN = true;
-
-const ICON = 'apartment';
 const SURFACE_MASK = 7;
 
 interface DemoKey {
@@ -40,7 +35,6 @@ interface DemoMarker {
   id: string;
   title: string;
   description?: string;
-  icon: string;
   x: number;
   y: number;
   z: number;
@@ -52,33 +46,32 @@ interface DemoMarker {
   durationMs: number;
   loop?: boolean;
   throughWalls?: boolean;
-  texture?: number;
+  textureId?: string;
 }
 
-/** One marker per capture-point texture part, 25 m apart along the street. */
-const iconMarkers: DemoMarker[] = CAPTURE_ICONS.map((icon, index) => ({
-  id: `icon-${icon}`,
-  title: icon,
-  description: `texture part: ${icon}`,
-  icon,
-  x: ANCHOR.x + 25 * index,
-  y: ANCHOR.y,
+/** One marker per TweakDB icon, laid out on a grid so none of them overlap. */
+const iconMarkers: DemoMarker[] = MAPPIN_ICONS.map((textureId, index) => ({
+  id: `icon-${textureId.replace('MappinIcons.', '')}`,
+  title: textureId,
+  description: textureId,
+  x: ANCHOR.x + GRID_STEP * (index % GRID_COLUMNS),
+  y: ANCHOR.y + GRID_STEP * Math.floor(index / GRID_COLUMNS),
   z: ANCHOR.z,
   color: POINT_COLORS[index % POINT_COLORS.length] ?? 0xffffffff,
   keys: [],
   durationMs: 0,
   throughWalls: true,
-  texture: index,
+  textureId,
 }));
 
-/** Animation checks, a second row 25 m behind the icons. */
+/** Animation checks, one row behind the grid. */
 const animationMarkers: DemoMarker[] = [
   {
     id: 'fx-pulse',
     title: 'Pulse',
-    icon: 'outpost',
+    textureId: 'MappinIcons.QuestMappin',
     x: ANCHOR.x,
-    y: ANCHOR.y + 25,
+    y: ANCHOR.y + GRID_STEP * 6,
     z: ANCHOR.z,
     color: 0xffff0000,
     durationMs: 1200,
@@ -89,9 +82,9 @@ const animationMarkers: DemoMarker[] = [
     id: 'fx-blink',
     title: 'Blink',
     description: 'blue <-> yellow every 500 ms',
-    icon: 'dynamic_event',
-    x: ANCHOR.x + 25,
-    y: ANCHOR.y + 25,
+    textureId: 'MappinIcons.DropPointMappin',
+    x: ANCHOR.x + GRID_STEP,
+    y: ANCHOR.y + GRID_STEP * 6,
     z: ANCHOR.z,
     color: 0xff0000ff,
     durationMs: 2000,
@@ -101,9 +94,9 @@ const animationMarkers: DemoMarker[] = [
   {
     id: 'fx-near',
     title: 'Near only',
-    icon: 'wait',
-    x: ANCHOR.x + 50,
-    y: ANCHOR.y + 25,
+    textureId: 'MappinIcons.FastTravelMappin',
+    x: ANCHOR.x + GRID_STEP * 2,
+    y: ANCHOR.y + GRID_STEP * 6,
     z: ANCHOR.z,
     color: 0xffffffff,
     distance: 30,
@@ -114,9 +107,9 @@ const animationMarkers: DemoMarker[] = [
   {
     id: 'fx-zoomed',
     title: 'Zoom 2..4',
-    icon: 'Hit',
-    x: ANCHOR.x + 75,
-    y: ANCHOR.y + 25,
+    textureId: 'MappinIcons.NPCMappin',
+    x: ANCHOR.x + GRID_STEP * 3,
+    y: ANCHOR.y + GRID_STEP * 6,
     z: ANCHOR.z,
     color: 0xff8000ff,
     zoom: { min: 2, max: 4 },
@@ -133,14 +126,14 @@ const markers: DemoMarker[] = [
     id: point.id,
     title: `Point ${index + 1}`,
     description: index === 0 ? 'First capture point' : undefined,
-    icon: CAPTURE_ICONS[index % CAPTURE_ICONS.length] ?? ICON,
     x: point.x,
     y: point.y,
     z: point.z,
-    color: POINT_COLORS[index] ?? 0xffffffff,
+    color: POINT_COLORS[index % POINT_COLORS.length] ?? 0xffffffff,
     keys: [],
     durationMs: 0,
     throughWalls: true,
+    textureId: 'MappinIcons.QuestMappin',
   })),
 ];
 
@@ -150,7 +143,7 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     marker.id,
     marker.title,
     marker.description ?? '',
-    marker.icon,
+    'MappinIcons.GenericDeviceMappin',
     marker.x,
     marker.y,
     marker.z,
@@ -167,7 +160,7 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     marker.durationMs,
   );
   bridge.Flags(marker.id, marker.loop ?? true, marker.throughWalls ?? true);
-  bridge.Texture(marker.id, marker.texture ?? 0);
+  bridge.Texture(marker.id, marker.textureId ?? 'MappinIcons.GenericDeviceMappin');
   const ok = bridge.Commit(marker.id);
   console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
 }
@@ -201,7 +194,7 @@ function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
       } catch (error) {
         console.log(`[markers-demo] ${marker.id} threw:`, String(error));
       }
-    }, 1500 * index);
+    }, 400 * index);
   }
 
   if (!ENABLE_SPAWN) return;
@@ -215,7 +208,7 @@ function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
       }
       console.log('[markers-demo] teleported to the anchor:', moved);
     },
-    1500 * markers.length + 3000,
+    400 * markers.length + 3000,
   );
 }
 

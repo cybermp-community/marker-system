@@ -170,42 +170,22 @@ public class MarkersSystem extends ScriptableSystem {
     ArrayClear(this.m_records);
   }
 
-  /** TweakDB icon used by the 3D renderer; the atlas part covers map/minimap. */
-  public func SetTextureId(id: String, texture: Int32) -> Bool {
+  /**
+   * Any TweakDB mappin icon by name (`MappinIcons.*`), including records added
+   * by other mods. This is the icon every surface draws.
+   */
+  public func SetTextureId(id: String, name: String) -> Bool {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if !IsDefined(record) {
       return false;
     };
-    let textureId: TweakDBID = MarkersSystem.TextureFor(texture);
+    let textureId: TweakDBID = TDBID.Create(name);
+    if !TDBID.IsValid(textureId) {
+      return false;
+    };
     record.data.textureId = textureId;
     record.data.m_textureID = textureId;
     return true;
-  }
-
-  /** TweakDB icons that exist in the core scripts, chosen by index. */
-  public static func TextureFor(texture: Int32) -> TweakDBID {
-    if texture == 1 {
-      return t"MappinIcons.QuestMappin";
-    };
-    if texture == 2 {
-      return t"MappinIcons.FastTravelMappin";
-    };
-    if texture == 3 {
-      return t"MappinIcons.DropPointMappin";
-    };
-    if texture == 4 {
-      return t"MappinIcons.NPCMappin";
-    };
-    if texture == 5 {
-      return t"MappinIcons.LootMappin";
-    };
-    if texture == 6 {
-      return t"MappinIcons.ClueMappin";
-    };
-    if texture == 7 {
-      return t"MappinIcons.PlayerStashMappin";
-    };
-    return t"MappinIcons.GenericDeviceMappin";
   }
 
   public func SetZoomLevel(level: Int32) -> Void {

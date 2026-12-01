@@ -41,7 +41,7 @@ const expected: Record<string, string[]> = {
   Style: ['id', 'scale', 'rotation', 'distance', 'zoomMin', 'zoomMax', 'surfaceMask', 'durationMs'],
   Flags: ['id', 'loop', 'throughWalls'],
   Commit: ['id'],
-  Texture: ['id', 'texture'],
+  Texture: ['id', 'name'],
   Paint: ['id', 'color', 'scale', 'rotation'],
   Remove: ['id'],
   SetVisible: ['id', 'visible'],

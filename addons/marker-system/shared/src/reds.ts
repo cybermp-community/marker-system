@@ -44,8 +44,8 @@ export interface MarkersBridge {
   /** Registers the mappin, or moves/re-registers it if the surfaces changed. */
   Commit(id: string): boolean;
 
-  /** TweakDB icon index used by the 3D renderer. */
-  Texture(id: string, texture: number): boolean;
+  /** Any TDBID mappin icon name, e.g. `MappinIcons.QuestMappin`. */
+  Texture(id: string, name: string): boolean;
 
   /** Recolours, rescales or rotates a committed marker right now. */
   Paint(id: string, color: number, scale: number, rotation: number): boolean;

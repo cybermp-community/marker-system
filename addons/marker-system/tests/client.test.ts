@@ -25,8 +25,8 @@ function fakePort() {
       calls.push(['Commit', id]);
       return true;
     },
-    Texture: (id, texture) => {
-      calls.push(['Texture', id, texture]);
+    Texture: (id, name) => {
+      calls.push(['Texture', id, name]);
       return true;
     },
     Paint: (...args) => {
@@ -87,7 +87,7 @@ test('upsert stages style, flags and commit in order', () => {
   createMarkers(port).upsert(spec);
   assert.deepEqual(calls[1], ['Style', 'cap-1', 1.5, 0, 100, -1, -1, 7, 500]);
   assert.deepEqual(calls[2], ['Flags', 'cap-1', true, false]);
-  assert.deepEqual(calls[3], ['Texture', 'cap-1', 0]);
+  assert.deepEqual(calls[3], ['Texture', 'cap-1', 'MappinIcons.GenericDeviceMappin']);
   assert.deepEqual(calls[4], ['Commit', 'cap-1']);
   assert.equal(calls.length, 5);
 });

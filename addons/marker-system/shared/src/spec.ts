@@ -1,4 +1,5 @@
 import { parseColor } from './color.ts';
+import { DEFAULT_MAPPIN_ICON } from './icons.ts';
 
 /** Integer easing ids passed to REDscript; the order is part of the contract. */
 export type Easing = 0 | 1 | 2 | 3 | 4 | 5;
@@ -30,8 +31,8 @@ export interface MarkerSpec {
   scale?: number;
   rotation?: number;
   distance?: number;
-  /** TweakDB icon index for the 3D renderer (0 generic, 1 quest, 2 fast travel, ...). */
-  texture?: number;
+  /** TweakDB mappin icon name (`MappinIcons.*`); any record works. */
+  textureId?: string;
   /** Draw the marker through walls and props. Defaults to false. */
   throughWalls?: boolean;
   zoom?: { min?: number; max?: number };
@@ -60,7 +61,7 @@ export interface NormalizedMarker {
   rotation: number;
   distance: number;
   throughWalls: boolean;
-  texture: number;
+  textureId: string;
   zoomMin: number;
   zoomMax: number;
   surfaceMask: number;
@@ -195,7 +196,7 @@ export function normalizeSpec(spec: MarkerSpec): NormalizedMarker {
     rotation,
     distance,
     throughWalls: spec.throughWalls ?? false,
-    texture: spec.texture ?? 0,
+    textureId: spec.textureId ?? DEFAULT_MAPPIN_ICON,
     zoomMin,
     zoomMax,
     surfaceMask: surfaceMaskOf(spec.surfaces),

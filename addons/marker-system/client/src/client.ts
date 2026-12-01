@@ -37,8 +37,8 @@ export interface MarkersBridgePort {
   /** Recolours/rescales/resizes an already-committed marker right now. */
   Paint(id: string, color: number, scale: number, rotation: number): boolean;
   Commit(id: string): boolean;
-  /** TweakDB icon index used by the 3D renderer. */
-  Texture(id: string, texture: number): boolean;
+  /** Any TDBID mappin icon name, e.g. `MappinIcons.QuestMappin`. */
+  Texture(id: string, name: string): boolean;
   Remove(id: string): void;
   SetVisible(id: string, visible: boolean): void;
   Clear(): void;
@@ -105,7 +105,7 @@ export function createMarkers(
       norm.durationMs,
     );
     port.Flags(norm.id, norm.loop, norm.throughWalls);
-    port.Texture(norm.id, norm.texture);
+    port.Texture(norm.id, norm.textureId);
     port.Commit(norm.id);
   }
 
@@ -195,7 +195,7 @@ function sameState(a: NormalizedMarker, b: NormalizedMarker): boolean {
     a.rotation === b.rotation &&
     a.distance === b.distance &&
     a.throughWalls === b.throughWalls &&
-    a.texture === b.texture &&
+    a.textureId === b.textureId &&
     a.zoomMin === b.zoomMin &&
     a.zoomMax === b.zoomMax &&
     a.surfaceMask === b.surfaceMask &&
