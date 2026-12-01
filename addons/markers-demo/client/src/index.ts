@@ -243,6 +243,11 @@ function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
     }, 400 * index);
   }
 
+  setTimeout(
+    () => console.log('[markers-demo] after registering:', bridge.Probe()),
+    400 * markers.length + 1000,
+  );
+
   if (!ENABLE_SPAWN) return;
   setTimeout(
     () => {

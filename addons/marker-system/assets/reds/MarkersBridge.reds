@@ -9,7 +9,11 @@
  */
 public class MarkersBridge extends IScriptable {
   public static func Probe() -> String {
-    return "markers v5 loaded";
+    let system = MarkersSystem.Get();
+    if !IsDefined(system) {
+      return "markers v5 loaded (no system)";
+    };
+    return "markers v5 loaded; " + system.Describe();
   }
 
   public static func GetVersion() -> Int32 {

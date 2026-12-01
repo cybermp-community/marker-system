@@ -251,6 +251,19 @@ public class MarkersSystem extends ScriptableSystem {
     return true;
   }
 
+  /** Diagnostics for the in-game ladder: how many markers and keyframes exist. */
+  public func Describe() -> String {
+    let keys: Int32 = 0;
+    let animated: Int32 = 0;
+    for record in this.m_records {
+      keys = keys + ArraySize(record.data.keys);
+      if record.data.durationMs > 0.0 {
+        animated = animated + 1;
+      };
+    };
+    return "rec=" + ToString(ArraySize(this.m_records)) + " keys=" + ToString(keys) + " timed=" + ToString(animated);
+  }
+
   public func SetZoomLevel(level: Int32) -> Void {
     this.zoomLevel = level;
     this.hasZoom = true;
