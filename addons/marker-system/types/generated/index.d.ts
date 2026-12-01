@@ -1,6 +1,6 @@
 /** biome-ignore-all format: This directive is preserved in the generated declaration. */
 /**
- * Declarations for the `marker-system` addon (contract v7).
+ * Declarations for the `marker-system` addon (contract v8).
  *
  * Self-contained on purpose: no imports from `@cybermp/*-types`, so the same
  * file compiles against the official and the community type sets. The addon
@@ -27,7 +27,7 @@ export type MarkerSurface = 1 | 2 | 4 | 5 | 6 | 7;
 export interface MarkerSystem {
     /** Reports whether the registry is available and, if so, its marker counts and last map zoom. */
     Probe(): string;
-    /** Returns the bridge contract version (currently `7`). */
+    /** Returns the bridge contract version (currently `8`). */
     GetVersion(): number;
     /**
      * Prepares a marker for `Commit`. Reusing an ID clears its keyframes and resets the animation clock.
@@ -63,6 +63,18 @@ export interface MarkerSystem {
      * @returns `false` if the registry is unavailable or the ID is unknown.
      */
     Distance(id: string, world: number, map: number): boolean;
+    /**
+     * Sets the inner visibility radius in metres per surface group: the marker is
+     * hidden while the player is closer than that radius. `0` keeps no minimum,
+     * so a marker with only a `Distance` limit shows from the centre outwards.
+     * Use it to keep a marker out of the way once the player is inside the area
+     * it marks while still showing it from farther away.
+     * @param id ID passed to `Begin`.
+     * @param world 3D world inner radius. Values at or below `0` are no minimum.
+     * @param map World map and minimap inner radius. Values at or below `0` are no minimum.
+     * @returns `false` if the registry is unavailable or the ID is unknown.
+     */
+    Near(id: string, world: number, map: number): boolean;
     /**
      * Sets the loop and occlusion options.
      * @param id ID passed to `Begin`.

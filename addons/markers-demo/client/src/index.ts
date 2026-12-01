@@ -322,8 +322,8 @@ function register(bridge: MarkerSystem, marker: DemoMarker): void {
 function spawn(bridge: MarkerSystem): void {
   const version = bridge.GetVersion();
   console.log(`[markers-demo] version ${version}, ${bridge.Probe()}`);
-  if (version !== 7) {
-    console.warn('[markers-demo] expected MarkerSystem v7; skipping demo');
+  if (version !== 8) {
+    console.warn('[markers-demo] expected MarkerSystem v8; skipping demo');
     return;
   }
   for (const [index, marker] of markers.entries()) {

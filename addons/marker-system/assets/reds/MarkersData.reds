@@ -18,6 +18,8 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let rotation: Float;
   public let distance: Float;
   public let mapDistance: Float;
+  public let minDistance: Float;
+  public let minMapDistance: Float;
   public let zoomMin: Float;
   public let zoomMax: Float;
   public let surfaceMask: Int32;
@@ -46,20 +48,33 @@ public class MarkersMappinData extends GameplayRoleMappinData {
     ArrayPush(this.views, view);
   }
 
-  /** True when the marker is inside its own 3D range (`distance <= 0` = no limit). */
+  /**
+   * True when the marker is inside its own 3D range: at most `distance` metres
+   * away (`<= 0` = no limit) and at least `minDistance` metres away (`<= 0` = no
+   * minimum). The inner bound keeps a marker out of the way once the player
+   * stands inside the area it marks.
+   */
   public func IsWithinDistance(player: Vector4) -> Bool {
-    if this.distance <= 0.0 {
+    if this.distance <= 0.0 && this.minDistance <= 0.0 {
       return true;
     };
-    return Vector4.Distance(this.position, player) <= this.distance;
+    let range: Float = Vector4.Distance(this.position, player);
+    if this.distance > 0.0 && range > this.distance {
+      return false;
+    };
+    return this.minDistance <= 0.0 || range >= this.minDistance;
   }
 
-  /** True when the marker is inside its map range (`mapDistance <= 0` = no limit). */
+  /** Same bounds as `IsWithinDistance`, for the world map and the minimap. */
   public func IsWithinMapDistance(player: Vector4) -> Bool {
-    if this.mapDistance <= 0.0 {
+    if this.mapDistance <= 0.0 && this.minMapDistance <= 0.0 {
       return true;
     };
-    return Vector4.Distance(this.position, player) <= this.mapDistance;
+    let range: Float = Vector4.Distance(this.position, player);
+    if this.mapDistance > 0.0 && range > this.mapDistance {
+      return false;
+    };
+    return this.minMapDistance <= 0.0 || range >= this.minMapDistance;
   }
 
   /** Uses the base style when there are no keys or no positive duration. */

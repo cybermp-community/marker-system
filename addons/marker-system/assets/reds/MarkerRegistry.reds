@@ -57,7 +57,7 @@ public class MarkerRegistry extends ScriptableSystem {
   public func Tick() -> Void {
     this.ScheduleTick();
     for record in this.m_records {
-      if record.data.surfaceMask != 7 || (record.data.durationMs > 0.0 && ArraySize(record.data.keys) > 0) || record.data.distance > 0.0 || record.data.mapDistance > 0.0 || record.data.zoomMin >= 0.0 || record.data.zoomMax >= 0.0 {
+      if record.data.surfaceMask != 7 || (record.data.durationMs > 0.0 && ArraySize(record.data.keys) > 0) || record.data.distance > 0.0 || record.data.mapDistance > 0.0 || record.data.minDistance > 0.0 || record.data.minMapDistance > 0.0 || record.data.zoomMin >= 0.0 || record.data.zoomMax >= 0.0 {
         record.data.Refresh();
       };
     };
@@ -98,6 +98,8 @@ public class MarkerRegistry extends ScriptableSystem {
     data.rotation = 0.0;
     data.distance = 0.0;
     data.mapDistance = 0.0;
+    data.minDistance = 0.0;
+    data.minMapDistance = 0.0;
     data.zoomMin = -1.0;
     data.zoomMax = -1.0;
     data.surfaceMask = 7;
@@ -131,6 +133,19 @@ public class MarkerRegistry extends ScriptableSystem {
     };
     record.data.distance = world < 0.0 ? 0.0 : world;
     record.data.mapDistance = map < 0.0 ? 0.0 : map;
+    this.EnsureTick();
+    record.data.Refresh();
+    return true;
+  }
+
+  /** Sets the inner 3D and map radii; values at or below zero keep no minimum. */
+  public func SetMarkerNear(id: String, world: Float, map: Float) -> Bool {
+    let record: ref<MarkersRecord> = this.FindRecord(id);
+    if !IsDefined(record) {
+      return false;
+    };
+    record.data.minDistance = world < 0.0 ? 0.0 : world;
+    record.data.minMapDistance = map < 0.0 ? 0.0 : map;
     this.EnsureTick();
     record.data.Refresh();
     return true;

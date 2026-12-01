@@ -45,6 +45,11 @@ add `MarkerSystem?: MarkerSystem` to `mp.game` in your client's `global.d.ts`.
   3D radius and the world-map/minimap radius independently, each in metres, with
   `0` for no limit on that surface. Past the radius the marker is hidden and, on
   the map, cannot be selected.
+- Use `Near` for an inner hole: `Near(id, world, map)` hides the marker while
+  the player is closer than that radius on each surface, `0` for no minimum.
+  A capture area can therefore show from its edge out to 50 m and stay out of
+  the way once the player stands inside it: `Distance(id, 50, 0)` with
+  `Near(id, radius, 0)`.
 - Pass `surfaceMask` to `Style` to choose where the marker draws: `1` for the 3D
   world, `2` for the world map, `4` for the minimap. Combine them with `|` (`3`,
   `5`, `6`, and `7` for all three), which is also the default for a marker that
