@@ -18,21 +18,30 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
     return;
   };
   data.Bind(this);
-  // One clock only: the caller animates through `Paint` and these fields are
-  // whatever the last paint wrote. REDscript does not interpolate on its own.
-  let red: Float = MarkersColor.Red(data.color);
-  let green: Float = MarkersColor.Green(data.color);
-  let blue: Float = MarkersColor.Blue(data.color);
+  // The clock lives here: every frame reads the interpolated value.
+  let value: MarkersValue = system.ValueAt(data);
   inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
   inkImageRef.SetTexturePart(this.iconWidget, data.icon);
   icon.UnbindProperty(n"tintColor");
-  icon.SetTintColor(new HDRColor(red, green, blue, 1.0));
-  icon.SetScale(new Vector2(data.scale, data.scale));
-  icon.SetRotation(data.rotation * 57.2957795);
+  icon.SetTintColor(new HDRColor(value.r, value.g, value.b, 1.0));
+  icon.SetScale(new Vector2(value.scale, value.scale));
+  icon.SetRotation(value.rotation * 57.2957795);
 }
 
+/** 3D world mappins tick through `OnUpdate`. */
+@wrapMethod(GameplayMappinController)
+protected cb func OnUpdate() -> Bool {
+  let result: Bool = wrappedMethod();
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) {
+    this.ApplyMarkersView(data);
+  };
+  return result;
+}
+
+/** World-map mappins tick through `Update`. */
 @wrapMethod(BaseWorldMapMappinController)
-protected func UpdateIcon() -> Void {
+protected func Update() -> Void {
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
@@ -40,32 +49,17 @@ protected func UpdateIcon() -> Void {
   };
 }
 
-@wrapMethod(BaseWorldMapMappinController)
-public final func SelectMappin() -> Void {
+/** Minimap mappins tick through `Update`. */
+@wrapMethod(MinimapDeviceMappinController)
+protected func Update() -> Void {
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
-    if IsDefined(this.m_selectAnim) {
-      this.m_selectAnim.Stop();
-      this.m_selectAnim = null;
-    };
     this.ApplyMarkersView(data);
   };
 }
 
-@wrapMethod(BaseWorldMapMappinController)
-public final func UnselectMappin() -> Void {
-  wrappedMethod();
-  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
-  if IsDefined(data) {
-    if IsDefined(this.m_selectAnim) {
-      this.m_selectAnim.Stop();
-      this.m_selectAnim = null;
-    };
-    this.ApplyMarkersView(data);
-  };
-}
-
+/** First bind, before any tick arrives. */
 @wrapMethod(GameplayMappinController)
 private func UpdateIcon() -> Void {
   wrappedMethod();
@@ -75,8 +69,8 @@ private func UpdateIcon() -> Void {
   };
 }
 
-@wrapMethod(MinimapDeviceMappinController)
-protected func Update() -> Void {
+@wrapMethod(BaseWorldMapMappinController)
+protected func UpdateIcon() -> Void {
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
@@ -113,4 +107,30 @@ protected func ApplyMarkersZoom(out opacity: Float, out interactive: Bool) -> Vo
 private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out interactive: Bool) -> Void {
   wrappedMethod(opacity, interactive);
   this.ApplyMarkersZoom(opacity, interactive);
+}
+
+@wrapMethod(BaseWorldMapMappinController)
+public final func SelectMappin() -> Void {
+  wrappedMethod();
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) {
+    if IsDefined(this.m_selectAnim) {
+      this.m_selectAnim.Stop();
+      this.m_selectAnim = null;
+    };
+    this.ApplyMarkersView(data);
+  };
+}
+
+@wrapMethod(BaseWorldMapMappinController)
+public final func UnselectMappin() -> Void {
+  wrappedMethod();
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) {
+    if IsDefined(this.m_selectAnim) {
+      this.m_selectAnim.Stop();
+      this.m_selectAnim = null;
+    };
+    this.ApplyMarkersView(data);
+  };
 }

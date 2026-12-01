@@ -70,10 +70,8 @@ declare global {
 ```
 
 `Begin`/`Style`/`Flags` write the declaration, `Commit` registers or moves the
-mappin, `Paint` changes colour, scale and rotation on a live marker.
-`SetVisible` is separate. REDscript does not interpolate: the addon's own facade
-(`createMarkers().tick()`) walks a timeline and calls `Paint`; a caller that talks
-to the bridge directly drives the clock itself, the way `markers-demo` does.
+mappin, `SetKey` fills the timeline and REDscript plays it. `Paint` recolours,
+rescales or rotates a live marker outside the timeline; `SetVisible` is separate.
 
 ## Limits
 
@@ -83,6 +81,8 @@ to the bridge directly drives the clock itself, the way `markers-demo` does.
   three surfaces, because a filter group resolves one definition per variant.
 - `throughWalls` defaults to false; a marker inside a building is invisible in 3D
   until it is set.
+- Animation runs in REDscript at frame rate; a marker's timeline restarts when
+  its declaration is resent.
   Until the map reports a zoom level, level 0 is assumed.
 - `mp.exports` is not used; the REDscript class is the contract.
 - Validation lives in the client facade: an empty icon, a non-positive scale or

@@ -1,3 +1,19 @@
+public struct MarkersKeyframe {
+  public let at: Float;
+  public let color: Uint32;
+  public let scale: Float;
+  public let rotation: Float;
+  public let easing: Int32;
+}
+
+public struct MarkersValue {
+  public let r: Float;
+  public let g: Float;
+  public let b: Float;
+  public let scale: Float;
+  public let rotation: Float;
+}
+
 public class MarkersMappinData extends GameplayRoleMappinData {
   public let id: String;
   public let title: String;
@@ -14,6 +30,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let durationMs: Float;
   public let loop: Bool;
   public let startedAt: Float;
+  public let keys: array<MarkersKeyframe>;
   private let views: array<wref<BaseMappinBaseController>>;
 
   public func Bind(view: ref<BaseMappinBaseController>) -> Void {

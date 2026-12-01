@@ -21,37 +21,6 @@ const POINT_COLORS = [0xff00ffff, 0xffff0000, 0xff00ff00, 0xff0000ff, 0xffff8000
 // minimap surfaces can be checked where the map is inspected.
 const ENABLE_SPAWN = true;
 
-/**
- * The demo drives animation the way a consumer does: a timer computes the
- * current value and calls `Paint`. The addon keeps no timer of its own for
- * callers that use the bridge directly.
- */
-function startAnimation(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
-  const start = Date.now();
-  const animated = markers.filter((marker) => marker.keys.length > 0);
-  setInterval(() => {
-    const now = Date.now() - start;
-    for (const marker of animated) {
-      const t = marker.durationMs > 0 ? (now % marker.durationMs) / marker.durationMs : 0;
-      const from =
-        marker.keys[Math.max(0, Math.floor(t * marker.keys.length) - 1)] ?? marker.keys[0];
-      const to =
-        marker.keys[
-          Math.min(marker.keys.length - 1, Math.max(0, Math.floor(t * marker.keys.length)))
-        ] ?? marker.keys[0];
-      if (!from || !to) continue;
-      const span = to.at - from.at;
-      const local = span > 0 ? Math.min(1, Math.max(0, (t - from.at) / span)) : 0;
-      const scale =
-        (from.scale ?? marker.scale ?? 1) +
-        ((to.scale ?? from.scale ?? 1) - (from.scale ?? marker.scale ?? 1)) * local;
-      const rotation =
-        (from.rotation ?? 0) + ((to.rotation ?? from.rotation ?? 0) - (from.rotation ?? 0)) * local;
-      bridge.Paint(marker.id, to.color ?? from.color ?? marker.color, scale, rotation);
-    }
-  }, 100);
-}
-
 const ICON = 'MappinIcons.GenericDeviceMappin';
 const SURFACE_MASK = 7;
 
@@ -179,8 +148,19 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     SURFACE_MASK,
     marker.durationMs,
   );
-  bridge.Flags(marker.id, marker.loop ?? true, marker.throughWalls ?? true);
+  bridge.Flags(marker.id, marker.loop ?? true, marker.keys.length, marker.throughWalls ?? true);
   const ok = bridge.Commit(marker.id);
+  for (const [keyIndex, key] of marker.keys.entries()) {
+    bridge.SetKey(
+      marker.id,
+      keyIndex,
+      key.at,
+      key.color ?? marker.color,
+      key.scale ?? marker.scale ?? 1,
+      key.rotation ?? 0,
+      key.easing ?? 0,
+    );
+  }
   console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
 }
 
@@ -191,7 +171,6 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
  */
 function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
-  startAnimation(bridge);
   for (const [index, marker] of markers.entries()) {
     setTimeout(() => {
       try {

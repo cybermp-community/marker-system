@@ -29,6 +29,9 @@ function fakePort() {
       calls.push(['Paint', ...args] as Call);
       return true;
     },
+    SetKey: (...args) => {
+      calls.push(['SetKey', ...args] as Call);
+    },
     Remove: (id) => {
       calls.push(['Remove', id]);
     },
@@ -78,13 +81,14 @@ test('upsert sends Begin with the contract argument order', () => {
   ]);
 });
 
-test('upsert stages style, flags and commit in order', () => {
+test('upsert stages style, flags, commit and the keys in order', () => {
   const { port, calls } = fakePort();
   createMarkers(port).upsert(spec);
   assert.deepEqual(calls[1], ['Style', 'cap-1', 1.5, 0, 100, -1, -1, 7, 500]);
-  assert.deepEqual(calls[2], ['Flags', 'cap-1', true, false]);
+  assert.deepEqual(calls[2], ['Flags', 'cap-1', true, 2, false]);
   assert.deepEqual(calls[3], ['Commit', 'cap-1']);
-  assert.equal(calls.length, 4);
+  assert.deepEqual(calls[4], ['SetKey', 'cap-1', 0, 0, 0xffff0000, 1, 0, 0]);
+  assert.deepEqual(calls[5], ['SetKey', 'cap-1', 1, 1, 0xffff0000, 2, 0, 3]);
 });
 
 test('a repeated upsert of the same declaration sends nothing', () => {
@@ -179,38 +183,4 @@ test('a no-op upsert does not repeat warnings', () => {
   assert.ok(seen > 0);
   markers.upsert(bad);
   assert.equal(warnings.length, seen);
-});
-
-test('the ticker paints an animated marker and stops at the same value', () => {
-  const { port, calls } = fakePort();
-  let clock = 0;
-  const markers = createMarkers(port, undefined, { now: () => clock, intervalMs: 0 });
-  markers.upsert(spec);
-  calls.length = 0;
-
-  markers.tick();
-  assert.equal(calls.filter(([name]) => name === 'Paint').length, 1);
-  const painted = calls.find(([name]) => name === 'Paint');
-  assert.equal(painted?.[1], 'cap-1');
-  assert.equal(painted?.[3], 1); // scale at t=0
-
-  const before = calls.length;
-  markers.tick();
-  assert.equal(calls.length, before, 'same phase must not repaint');
-
-  clock = 250; // half the 500ms timeline: scale 1 -> 2 with easeInOut
-  markers.tick();
-  const mid = calls.filter(([name]) => name === 'Paint').at(-1);
-  assert.ok(typeof mid?.[3] === 'number' && (mid[3] as number) > 1.4 && (mid[3] as number) < 1.6);
-  markers.dispose();
-});
-
-test('a static marker is never painted', () => {
-  const { port, calls } = fakePort();
-  const markers = createMarkers(port, undefined, { now: () => 0, intervalMs: 0 });
-  markers.upsert({ id: 'still', x: 0, y: 0, z: 0, icon: 'MappinIcons.GenericDeviceMappin' });
-  calls.length = 0;
-  markers.tick();
-  assert.equal(calls.length, 0);
-  markers.dispose();
 });
