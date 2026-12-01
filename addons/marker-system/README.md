@@ -41,7 +41,7 @@ bridge?.Style(
   'cap-1',
   1.5, // scale
   0, // rotation, radians
-  100, // distance, metres (3D only)
+  100, // distance, metres (3D only; 0 = unlimited)
   -1, // zoomMin, -1 = unbounded
   -1, // zoomMax
   7, // surfaces: world 1, map 2, minimap 4
@@ -90,7 +90,12 @@ it replaces the part, it does not combine with it.
 
 ## Limits
 
-- The world-map zoom range only affects the world map, not the minimap or 3D.
+- `distance` caps the marker's 3D visibility: past that many metres the addon hides
+  the icon itself, so it works on any mappin type. `0` means unlimited; the default
+  is 100. The world map and the minimap always draw it.
+- The world-map zoom range only affects the world map, not the minimap or 3D; the
+  level is tracked from `WorldMapMenuGameController.OnZoomLevelChanged` and applied
+  to the mappin's native `inZoomLevel` state on every update.
 - `surfaces` is recorded but not yet enforced: one mappin definition serves all
   three surfaces, because a filter group resolves one definition per variant.
 - `throughWalls` defaults to false; a marker inside a building is invisible in 3D

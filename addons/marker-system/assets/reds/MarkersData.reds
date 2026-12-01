@@ -21,6 +21,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let zoomMax: Int32;
   public let surfaceMask: Int32;
   public let visible: Bool;
+  public let position: Vector4;
   public let durationMs: Float;
   public let keys: array<ref<MarkersKey>>;
   public let loop: Bool;
@@ -42,6 +43,14 @@ public class MarkersMappinData extends GameplayRoleMappinData {
    * Values for the current frame: the stored base values, or the keyframe pair
    * around the current phase, eased. Called once per frame per surface.
    */
+  /** True when the marker is inside its own 3D range (`distance <= 0` = no limit). */
+  public func IsWithinDistance(player: Vector4) -> Bool {
+    if this.distance <= 0.0 {
+      return true;
+    };
+    return Vector4.Distance(this.position, player) <= this.distance;
+  }
+
   public func Sample(out color: Uint32, out scale: Float, out rotation: Float) -> Void {
     color = this.color;
     scale = this.scale;

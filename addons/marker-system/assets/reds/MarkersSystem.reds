@@ -83,6 +83,7 @@ public class MarkersSystem extends ScriptableSystem {
       record.data.icon = StringToName(part);
       record.data.color = packed;
       record.position = position;
+      record.data.position = position;
       return true;
     };
     let data: ref<MarkersMappinData> = new MarkersMappinData();
@@ -98,6 +99,7 @@ public class MarkersSystem extends ScriptableSystem {
     data.zoomMax = -1;
     data.surfaceMask = 7;
     data.visible = true;
+    data.position = position;
     data.durationMs = 0.0;
     data.loop = true;
     data.startedAt = MarkersSystem.NowSeconds();
