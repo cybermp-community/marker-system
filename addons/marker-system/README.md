@@ -42,7 +42,7 @@ bridge?.Style(
   1.5, // scale
   0, // rotation, radians
   100, // distance, metres (3D only; 0 = unlimited)
-  -1, // zoomMin, -1 = unbounded, in the map's own zoom units
+  -1, // zoomMin, -1 = unbounded; map zoom units, smaller = closer
   -1, // zoomMax
   7, // surfaces: world 1, map 2, minimap 4
   2000, // timeline length, ms

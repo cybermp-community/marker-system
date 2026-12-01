@@ -49,8 +49,10 @@ export interface MarkersBridge {
     surfaceMask: number,
     /**
      * Timeline length. `zoomMin`/`zoomMax` are in the map's own zoom units
-     * (`WorldMapMenuGameController.GetCurrentZoom()`), the same scale the map
-     * uses internally; `-1` means no bound. Zoom affects the world map only.
+     * (`WorldMapMenuGameController.GetCurrentZoom()`): the value *decreases* as
+     * the map zooms in — measured on the live map, the six levels span roughly
+     * 11200 (widest) to 2500 (closest). `-1` means no bound; zoom affects the
+     * world map only.
      */
     durationMs: number,
   ): boolean;
