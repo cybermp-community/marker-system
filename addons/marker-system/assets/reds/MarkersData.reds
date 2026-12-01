@@ -29,6 +29,11 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let startedAt: Float;
   private let views: array<wref<BaseMappinBaseController>>;
 
+  /** The surface flags are 1 (3D), 2 (map), and 4 (minimap). */
+  public func ShowsOn(surface: Int32) -> Bool {
+    return (this.surfaceMask / surface) % 2 == 1;
+  }
+
   public func Bind(view: ref<BaseMappinBaseController>) -> Void {
     let index: Int32 = 0;
     while index < ArraySize(this.views) {
@@ -114,13 +119,15 @@ public class MarkersMappinData extends GameplayRoleMappinData {
           let scale: Float;
           let rotation: Float;
           this.Sample(color, scale, rotation);
-          view.ApplyMarkersValues(color, scale, rotation);
+          if view.ApplyMarkerSurface(this) {
+            view.ApplyMarkersValues(color, scale, rotation);
+          };
           let mapView: ref<BaseWorldMapMappinController> = view as BaseWorldMapMappinController;
-          if IsDefined(mapView) {
+          if IsDefined(mapView) && this.ShowsOn(2) {
             mapView.ApplyZoomFlags(this);
           };
           let worldView: ref<QuestMappinController> = view as QuestMappinController;
-          if IsDefined(worldView) {
+          if IsDefined(worldView) && this.ShowsOn(1) {
             worldView.ApplyDistanceVisibility(this);
           };
         };
@@ -138,7 +145,7 @@ public class MarkersRecord {
   public let lastZoomVisible: Bool;
   public let active: Bool;
   public let registered: Bool;
-  public let registeredMask: Int32;
+  public let surfaceMask: Int32;
 }
 
 public abstract class MarkersColor {

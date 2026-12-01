@@ -53,11 +53,11 @@ public class MarkerRegistry extends ScriptableSystem {
     delay.DelayCallback(new MarkerTickCallback(), 0.05, false);
   }
 
-  /** Refreshes markers with an animation, distance limit, or zoom bounds. */
+  /** Refreshes markers with an animation, visibility mask, distance limit, or zoom bounds. */
   public func Tick() -> Void {
     this.ScheduleTick();
     for record in this.m_records {
-      if (record.data.durationMs > 0.0 && ArraySize(record.data.keys) > 0) || record.data.distance > 0.0 || record.data.zoomMin >= 0.0 || record.data.zoomMax >= 0.0 {
+      if record.data.surfaceMask != 7 || (record.data.durationMs > 0.0 && ArraySize(record.data.keys) > 0) || record.data.distance > 0.0 || record.data.zoomMin >= 0.0 || record.data.zoomMax >= 0.0 {
         record.data.Refresh();
       };
     };
@@ -117,12 +117,15 @@ public class MarkerRegistry extends ScriptableSystem {
     created.position = position;
     created.active = true;
     created.registered = false;
-    created.registeredMask = 0;
+    created.surfaceMask = 7;
     ArrayPush(this.m_records, created);
     return true;
   }
 
   public func StyleMarker(id: String, scale: Float, rotation: Float, distance: Float, zoomMin: Float, zoomMax: Float, surfaceMask: Int32, durationMs: Float) -> Bool {
+    if surfaceMask < 1 || surfaceMask > 7 {
+      return false;
+    };
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if !IsDefined(record) {
       return false;
@@ -135,7 +138,7 @@ public class MarkerRegistry extends ScriptableSystem {
     record.data.distance = distance;
     record.data.zoomMin = zoomMin;
     record.data.zoomMax = zoomMax;
-    record.data.surfaceMask = surfaceMask;
+    record.surfaceMask = surfaceMask;
     record.data.durationMs = durationMs;
     if record.data.durationMs < 0.0 {
       record.data.durationMs = 0.0;
@@ -159,7 +162,7 @@ public class MarkerRegistry extends ScriptableSystem {
     if !IsDefined(record) || !this.EnsureMappinSystem() {
       return false;
     };
-    if record.registered && record.registeredMask != record.data.surfaceMask {
+    if record.registered && record.data.surfaceMask != record.surfaceMask {
       this.m_mappinSystem.UnregisterMappin(record.mappin);
       record.registered = false;
     };
@@ -168,9 +171,9 @@ public class MarkerRegistry extends ScriptableSystem {
       return true;
     };
     record.data.startedAt = MarkerRegistry.NowSeconds();
+    record.data.surfaceMask = record.surfaceMask;
     record.mappin = this.Register(id, record.position, record.data);
     record.registered = true;
-    record.registeredMask = record.data.surfaceMask;
     return true;
   }
 

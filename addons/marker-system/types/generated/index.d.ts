@@ -4,7 +4,7 @@
  *
  * Self-contained on purpose: no imports from `@cybermp/*-types`, so the same
  * file compiles against the official and the community type sets. The addon
- * itself is REDscript only; its npm package exports these types, not JavaScript.
+ * itself runs in REDscript; its npm package ships these declarations and no JavaScript.
  *
  * ```ts
  * import type { MpClient } from '@cybermp/client-types';
@@ -14,6 +14,15 @@
  * }
  * ```
  */
+/**
+ * The valid `surfaceMask` values for `Style`: `1` 3D world, `2` world map,
+ * `4` minimap, and the combinations `3`, `5`, `6` and `7` (`7` is all surfaces
+ * and the default for a new marker).
+ *
+ * The npm package ships declarations only, so this is a type, not a value:
+ * pass the numbers themselves, or define your own constants.
+ */
+export type MarkerSurface = 1 | 2 | 4 | 5 | 6 | 7;
 /** Client API exposed as `mp.game.MarkerSystem` after the game loads. */
 export interface MarkerSystem {
     /** Reports whether the registry is available and, if so, its marker counts and last map zoom. */
@@ -41,9 +50,9 @@ export interface MarkerSystem {
      * @param distance Visibility range in metres, in the 3D world only. Values at or below `0` are unlimited.
      * @param zoomMin Inclusive lower map zoom bound. Use `-1` for no lower bound.
      * @param zoomMax Inclusive upper map zoom bound. Use `-1` for no upper bound.
-     * @param surfaceMask A change triggers re-registration on `Commit`, but does not restrict visibility.
+     * @param surfaceMask Integer mask from `1` to `7` (see {@link MarkerSurface}). A change takes effect on `Commit` and triggers re-registration. Distance, zoom and `SetVisible` still apply.
      * @param durationMs Timeline duration in milliseconds. Values at or below `0` disable the timeline.
-     * @returns `false` if the registry is unavailable or the ID is unknown.
+     * @returns `false` if the registry is unavailable, the ID is unknown, or the mask received by the bridge is out of range.
      */
     Style(id: string, scale: number, rotation: number, distance: number, zoomMin: number, zoomMax: number, surfaceMask: number, durationMs: number): boolean;
     /**

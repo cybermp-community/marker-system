@@ -6,12 +6,15 @@ import type { Easing, MappinPart, MarkerSystem } from '../../../markers/shared/s
  *
  * It registers one marker per atlas texture part on a 6-wide grid 50 m apart,
  * an animation row, the five Heywood capture points, and two probes that show
- * the range limits — one on 3D distance, one on world-map zoom.
+ * the range limits — plus a row for surface selection.
  */
 const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
 const GRID_STEP = 50;
 const GRID_COLUMNS = 6;
-const SURFACE_MASK = 7;
+
+/** `Style` surface flags. The package ships declarations only, so copy these values. */
+const SURFACE = { World: 1, Map: 2, Minimap: 4, All: 7 } as const;
+
 const ENABLE_SPAWN = true;
 
 /** Texture parts of the vanilla `mappin_icons.inkatlas`. */
@@ -76,6 +79,8 @@ interface DemoMarker {
   color: string;
   distance?: number;
   zoom?: { min: number; max: number };
+  surfaceMask?: number;
+  useDefaultStyle?: boolean;
   keys: DemoKey[];
   durationMs: number;
   loop?: boolean;
@@ -203,10 +208,34 @@ const probeMarkers: DemoMarker[] = [
   },
 ];
 
+/** Same atlas part, different colours and positions; the control skips Style. */
+const surfaceMarkers: DemoMarker[] = (
+  [
+    ['World only', '#ff4040', SURFACE.World],
+    ['Map only', '#40ff40', SURFACE.Map],
+    ['Minimap only', '#4080ff', SURFACE.Minimap],
+    ['World + minimap', '#ffff40', SURFACE.World | SURFACE.Minimap],
+    ['All (default)', '#ffffff', SURFACE.All],
+  ] as const
+).map(([title, color, surfaceMask], index) => ({
+  id: `surface-${index}`,
+  title,
+  icon: 'apartment',
+  x: ANCHOR.x + (index - 2) * 24,
+  y: ANCHOR.y + 24,
+  z: ANCHOR.z,
+  color,
+  surfaceMask,
+  useDefaultStyle: index === 4,
+  keys: [],
+  durationMs: 0,
+}));
+
 const markers: DemoMarker[] = [
   ...partMarkers,
   ...animationMarkers,
   ...probeMarkers,
+  ...surfaceMarkers,
   ...POINT_COORDS.map<DemoMarker>((point, index) => ({
     id: point.id,
     title: `Point ${index + 1}`,
@@ -232,6 +261,7 @@ function register(bridge: MarkerSystem, marker: DemoMarker): void {
     return;
   }
   if (
+    !marker.useDefaultStyle &&
     !bridge.Style(
       id,
       1,
@@ -239,7 +269,7 @@ function register(bridge: MarkerSystem, marker: DemoMarker): void {
       marker.distance ?? 0,
       marker.zoom?.min ?? -1,
       marker.zoom?.max ?? -1,
-      SURFACE_MASK,
+      marker.surfaceMask ?? SURFACE.All,
       marker.durationMs,
     )
   ) {

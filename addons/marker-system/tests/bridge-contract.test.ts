@@ -85,7 +85,7 @@ test('the shipped declarations match a fresh emit from the shared realm', (t) =>
   }
 });
 
-test('a consumer can import MarkerSystem from the packed addon', (t) => {
+test('a consumer can compile against the packed addon and its surface mask type', (t) => {
   const consumer = mkdtempSync(resolve(tmpdir(), 'marker-system-consumer-'));
   t.after(() => rmSync(consumer, { recursive: true, force: true }));
 
@@ -103,12 +103,22 @@ test('a consumer can import MarkerSystem from the packed addon', (t) => {
     { cwd: project },
   );
 
+  const manifest = JSON.parse(readFileSync(resolve(packageDir, 'package.json'), 'utf8'));
+  assert.deepEqual(
+    Object.keys(manifest.exports['.']),
+    ['types'],
+    'the stock packer exports declarations only; a value export would break imports',
+  );
+
   writeFileSync(resolve(consumer, 'package.json'), '{"type":"module"}\n');
   writeFileSync(
     resolve(consumer, 'index.ts'),
-    "import type { MarkerSystem } from '@cybermp-community/marker-system';\n" +
+    "import type { MarkerSurface, MarkerSystem } from '@cybermp-community/marker-system';\n" +
       'declare const markers: MarkerSystem;\n' +
-      'const version: number = markers.GetVersion();\n',
+      'const surfaces: MarkerSurface = 5;\n' +
+      'const version: number = markers.GetVersion();\n' +
+      'markers.Style("id", 1, 0, 0, -1, -1, surfaces, 0);\n' +
+      'void version;\n',
   );
 
   for (const [module, resolution] of [
@@ -132,6 +142,66 @@ test('a consumer can import MarkerSystem from the packed addon', (t) => {
     );
     assert.ifError(result.error);
     assert.equal(result.status, 0, `${resolution}: ${result.stdout}${result.stderr}`);
+  }
+});
+
+test('REDscript source contract: Style rejects out-of-range masks before writing style', () => {
+  const source = readFileSync(resolve(here, '../assets/reds/MarkerRegistry.reds'), 'utf8');
+  const style = source.slice(
+    source.indexOf('func StyleMarker'),
+    source.indexOf('func SetMarkerFlags'),
+  );
+  const guard = /if surfaceMask < 1 \|\| surfaceMask > 7 \{\s*return false;\s*\};/.exec(style);
+  assert.ok(guard, 'Style lost its mask guard');
+  assert.ok(guard.index < style.indexOf('record.data.scale ='));
+});
+
+test('REDscript source contract: fresh records allow all surfaces without Style', () => {
+  const source = readFileSync(resolve(here, '../assets/reds/MarkerRegistry.reds'), 'utf8');
+  assert.match(source, /data\.surfaceMask = 7;/);
+  assert.match(source, /created\.surfaceMask = 7;/);
+});
+
+test('REDscript source contract: controllers gate each surface and excluded map markers cannot be selected', () => {
+  const source = readFileSync(resolve(here, '../assets/reds/MarkersPatches.reds'), 'utf8');
+  assert.match(source, /as QuestMappinController[\s\S]*?ShowsOn\(1\)/);
+  assert.match(source, /as BaseWorldMapMappinController[\s\S]*?ShowsOn\(2\)/);
+  assert.match(source, /as BaseMinimapMappinController[\s\S]*?ShowsOn\(4\)/);
+  assert.match(
+    source,
+    /func GetDesiredOpacityAndInteractivity[\s\S]*?!data\.ShowsOn\(2\)[\s\S]*?opacity = 0\.0;\s*interactive = false;/,
+  );
+  assert.match(source, /func CanSelectMappin[\s\S]*?ShowsOn\(2\)/);
+  assert.doesNotMatch(source, /@wrapMethod\(BaseWorldMapMappinController\)\s*\w+ func Update\(/);
+});
+
+test('REDscript source contract: the surface predicate matches the mask table', () => {
+  const source = readFileSync(resolve(here, '../assets/reds/MarkersData.reds'), 'utf8');
+  // REDscript in this dialect has no bitwise operators, so the predicate divides.
+  assert.match(
+    source,
+    /func ShowsOn\(surface: Int32\) -> Bool \{\s*return \(this\.surfaceMask \/ surface\) % 2 == 1;/,
+  );
+  const names = new Map([
+    [1, 'W'],
+    [2, 'M'],
+    [4, 'n'],
+  ]);
+  const expected = new Map([
+    [1, 'W'],
+    [2, 'M'],
+    [3, 'WM'],
+    [4, 'n'],
+    [5, 'Wn'],
+    [6, 'Mn'],
+    [7, 'WMn'],
+  ]);
+  for (const [mask, label] of expected) {
+    const actual = [...names.keys()]
+      .filter((surface) => Math.trunc(mask / surface) % 2 === 1)
+      .map((surface) => names.get(surface))
+      .join('');
+    assert.equal(actual, label, `mask ${mask}`);
   }
 });
 

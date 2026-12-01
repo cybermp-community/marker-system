@@ -40,7 +40,14 @@ add `MarkerSystem?: MarkerSystem` to `mp.game` in your client's `global.d.ts`.
 - Use `Style` before `Commit` to set the scale, rotation in radians, 3D range in
   metres, world-map zoom bounds, and animation duration in milliseconds. Use `0`
   for unlimited 3D range and `-1` for an open zoom bound. Smaller zoom values mean
-  a closer view. `surfaceMask` does not restrict where a marker appears.
+  a closer view.
+- Pass `surfaceMask` to `Style` to choose where the marker draws: `1` for the 3D
+  world, `2` for the world map, `4` for the minimap. Combine them with `|` (`3`,
+  `5`, `6`, and `7` for all three), which is also the default for a marker that
+  never calls `Style`. The mask applies on `Commit` and does not bypass the
+  distance limit, map zoom bounds, or `SetVisible`. `MarkerSurface` is the union
+  type of valid masks; the package ships declarations only, so pass the numbers
+  or define your own constants.
 - Use `Key` to animate colour, scale, and rotation. Add keyframes in ascending
   order of `at`, from `0` to `1`. Each key's easing applies to the segment that
   starts at that key.

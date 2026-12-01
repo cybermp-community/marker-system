@@ -7,13 +7,53 @@ public class MarkersPatchesUtil extends IScriptable {
   }
 }
 
+@addField(BaseMappinBaseController)
+private let markersHiddenRoot: wref<inkWidget>;
+
+/** Restore only visibility that the surface gate changed, before vanilla updates a pooled view. */
+@addMethod(BaseMappinBaseController)
+protected func RestoreMarkerSurface() -> Void {
+  if IsDefined(this.markersHiddenRoot) {
+    this.markersHiddenRoot.SetVisible(true);
+    this.markersHiddenRoot = null;
+  };
+}
+
+@addMethod(BaseMappinBaseController)
+public func ApplyMarkerSurface(data: ref<MarkersMappinData>) -> Bool {
+  let allowed: Bool = true;
+  if IsDefined(this as QuestMappinController) {
+    allowed = data.ShowsOn(1);
+  } else {
+    if IsDefined(this as BaseWorldMapMappinController) {
+      allowed = data.ShowsOn(2);
+    } else {
+      if IsDefined(this as BaseMinimapMappinController) {
+        allowed = data.ShowsOn(4);
+      };
+    };
+  };
+  if allowed {
+    return true;
+  };
+  let root = this.GetRootWidget();
+  if IsDefined(root) && root.IsVisible() {
+    this.markersHiddenRoot = root;
+    root.SetVisible(false);
+  };
+  return false;
+}
+
 @addMethod(BaseMappinBaseController)
 protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
+  data.Bind(this);
+  if !this.ApplyMarkerSurface(data) {
+    return;
+  };
   let icon = inkWidgetRef.Get(this.iconWidget);
   if !IsDefined(icon) {
     return;
   };
-  data.Bind(this);
   let sampledColor: Uint32;
   let sampledScale: Float;
   let sampledRotation: Float;
@@ -75,6 +115,7 @@ protected func ApplyMarkersValues(color: Uint32, scale: Float, rotation: Float) 
 /** Skip the vanilla icon update for custom markers to keep their atlas part in 3D. */
 @wrapMethod(GameplayMappinController)
 private func UpdateIcon() -> Void {
+  this.RestoreMarkerSurface();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
@@ -84,8 +125,19 @@ private func UpdateIcon() -> Void {
   wrappedMethod();
 }
 
+@wrapMethod(QuestMappinController)
+protected func UpdateIcon() -> Void {
+  this.RestoreMarkerSurface();
+  wrappedMethod();
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) {
+    this.ApplyMarkersView(data);
+  };
+}
+
 @wrapMethod(BaseWorldMapMappinController)
 protected func UpdateIcon() -> Void {
+  this.RestoreMarkerSurface();
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
@@ -104,6 +156,11 @@ private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out int
   if !IsDefined(data) {
     return;
   };
+  if !data.ShowsOn(2) {
+    opacity = 0.0;
+    interactive = false;
+    return;
+  };
   let system = MarkerRegistry.Get();
   if IsDefined(system) && system.HasZoomRange(data) && !system.IsZoomVisible(data) {
     opacity = 0.0;
@@ -111,7 +168,9 @@ private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out int
     this.isVisibleInFilterAndZoom = false;
     return;
   };
-  opacity = 1.0;
+  if opacity > 0.0 {
+    opacity = 1.0;
+  };
 }
 
 @wrapMethod(WorldMapMenuGameController)
@@ -143,9 +202,21 @@ protected func ApplyMarkersZoom(out opacity: Float, out interactive: Bool) -> Vo
 
 
 @wrapMethod(BaseWorldMapMappinController)
-public final func SelectMappin() -> Void {
-  wrappedMethod();
+public final func CanSelectMappin() -> Bool {
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) && !data.ShowsOn(2) {
+    return false;
+  };
+  return wrappedMethod();
+}
+
+@wrapMethod(BaseWorldMapMappinController)
+public final func SelectMappin() -> Void {
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) && !data.ShowsOn(2) {
+    return;
+  };
+  wrappedMethod();
   if IsDefined(data) {
     if IsDefined(this.m_selectAnim) {
       this.m_selectAnim.Stop();
@@ -180,6 +251,7 @@ protected func Update() -> Void {
   let shouldShowEffectArea: Bool;
   let shouldShowMappin: Bool;
   let texturePart: CName;
+  this.RestoreMarkerSurface();
   super.Update();
   gameplayRoleData = this.GetVisualData();
   if IsDefined(gameplayRoleData) && gameplayRoleData.m_showOnMiniMap {
@@ -188,6 +260,7 @@ protected func Update() -> Void {
       this.ApplyMarkersView(custom);
       this.SetEffectAreaRadius(0.00);
       this.SetForceHide(false);
+      this.ApplyMarkerSurface(custom);
       return;
     };
     iconID = gameplayRoleData.m_textureID;
@@ -211,10 +284,12 @@ protected func Update() -> Void {
 /** 3D world mappins tick through `OnUpdate`. */
 @wrapMethod(GameplayMappinController)
 protected cb func OnUpdate() -> Bool {
+  this.RestoreMarkerSurface();
   let result: Bool = wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
+    this.ApplyMarkerSurface(data);
     data.Refresh();
   };
   return result;
@@ -223,6 +298,7 @@ protected cb func OnUpdate() -> Bool {
 /** Generic minimap mappins run through the base controller. */
 @wrapMethod(BaseMinimapMappinController)
 protected func Update() -> Void {
+  this.RestoreMarkerSurface();
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
@@ -236,12 +312,14 @@ protected func Update() -> Void {
  */
 @wrapMethod(QuestMappinController)
 protected cb func OnUpdate() -> Bool {
+  this.RestoreMarkerSurface();
   let result: Bool = wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
     // Both quest overlays sit on top of the custom icon.
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
     inkWidgetRef.SetVisible(this.m_selector, false);
+    this.ApplyMarkerSurface(data);
     data.Refresh();
   };
   return result;
@@ -273,7 +351,7 @@ public func SetData(const data: script_ref<WorldMapTooltipData>, menu: ref<World
   };
   let hasTitle: Bool = StrLen(ourData.title) > 0;
   let hasDesc: Bool = StrLen(ourData.description) > 0;
-  if !hasTitle && !hasDesc {
+  if !ourData.ShowsOn(2) || (!hasTitle && !hasDesc) {
     inkWidgetRef.SetVisible(this.m_root, false);
     inkWidgetRef.SetVisible(this.m_titleText, false);
     inkWidgetRef.SetVisible(this.m_descText, false);
