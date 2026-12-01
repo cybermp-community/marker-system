@@ -15,6 +15,7 @@ public class MarkersSystem extends ScriptableSystem {
 
   public let zoomLevel: Int32;
   public let hasZoom: Bool;
+  public let zoomTotal: Int32;
 
   public static func Get() -> ref<MarkersSystem> {
     let container = GameInstance.GetScriptableSystemsContainer(GetGameInstance());
@@ -304,8 +305,13 @@ public class MarkersSystem extends ScriptableSystem {
         animated = animated + 1;
       };
     };
-    let zoom: String = this.hasZoom ? ToString(this.zoomLevel) : "?";
+    let zoom: String = this.hasZoom ? ToString(this.zoomLevel) + "/" + ToString(this.zoomTotal) : "?";
     return "rec=" + ToString(ArraySize(this.m_records)) + " keys=" + ToString(keys) + " timed=" + ToString(animated) + " zoom=" + zoom;
+  }
+
+  public func SetZoomLevels(level: Int32, total: Int32) -> Void {
+    this.zoomTotal = total;
+    this.SetZoomLevel(level);
   }
 
   public func SetZoomLevel(level: Int32) -> Void {
