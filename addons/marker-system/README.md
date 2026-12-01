@@ -22,25 +22,40 @@ resource with `use_game_natives = true` calls it without importing anything:
 
 ```ts
 const bridge = mp.game.MarkersBridge;
-bridge?.Upsert(
-  'cap-1', // id
-  'Capture point', // title
-  'Hold the zone', // description (empty = no tooltip)
-  'MappinIcons.GenericDeviceMappin', // texture part from mappin_icons.inkatlas
+
+// Every call carries at most eight arguments: the JS bridge crashes the client
+// on longer argument lists, so a marker is staged in four short calls.
+bridge?.Begin(
+  'cap-1',
+  'Capture point',
+  'Hold the zone',
+  'MappinIcons.GenericDeviceMappin',
   x,
   y,
-  z, // world position
-  0xffff0000, // colour, (a<<24)|(r<<16)|(g<<8)|b; 0 = unset
+  z,
+  0xffff0000,
+);
+
+bridge?.Style(
+  'cap-1',
   1.5, // scale
   0, // rotation, radians
   100, // distance, metres (3D only)
   -1, // zoomMin, -1 = unbounded
   -1, // zoomMax
   7, // surfaces: world=1, map=2, minimap=4
-  2, // keyCount
-  2000, // durationMs
+  2000,
+); // durationMs, 0 = static
+
+bridge?.Flags(
+  'cap-1',
   true, // loop
-);
+  2, // keyCount
+  true,
+); // throughWalls
+
+bridge?.Commit('cap-1'); // registers the mappin
+
 bridge?.SetKey('cap-1', 0, 0, 0xffff0000, 1, 0, 0);
 bridge?.SetKey('cap-1', 1, 1, 0xff00ff00, 2, 0, 3);
 ```
@@ -55,14 +70,17 @@ declare global {
 }
 ```
 
-`Upsert` resets the marker's keyframes; send `SetKey` for every index after it.
-`SetVisible` is separate from `Upsert`. Changing `surfaceMask` re-registers the
-mappin under the same string id.
+`Begin`/`Style`/`Flags` write the declaration, `Commit` registers or moves the
+mappin, and `SetKey` fills the timeline (a re-`Commit` clears it).
+`SetVisible` is separate. Changing `surfaceMask` re-registers the mappin under
+the same string id.
 
 ## Limits
 
 - Icons come from the vanilla `mappin_icons.inkatlas`; there is no custom atlas.
 - The world-map zoom range only affects the world map, not the minimap or 3D.
+- `throughWalls` defaults to false; a marker inside a building is invisible in 3D
+  until it is set.
   Until the map reports a zoom level, level 0 is assumed.
 - `mp.exports` is not used; the REDscript class is the contract.
 - Validation lives in the client facade: an empty icon, a non-positive scale or
