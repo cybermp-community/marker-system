@@ -32,7 +32,7 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
 /** Zoom state for the world map, re-applied from the tick. */
 @addMethod(BaseWorldMapMappinController)
 public func ApplyZoomFlags(data: ref<MarkersMappinData>) -> Void {
-  let system = MarkersSystem.Get();
+  let system = MarkerRegistry.Get();
   let visible: Bool = true;
   if IsDefined(system) && system.HasZoomRange(data) {
     visible = system.IsZoomVisible(data);
@@ -113,7 +113,7 @@ private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out int
   if !IsDefined(data) {
     return;
   };
-  let system = MarkersSystem.Get();
+  let system = MarkerRegistry.Get();
   if IsDefined(system) && system.HasZoomRange(data) && !system.IsZoomVisible(data) {
     opacity = 0.0;
     interactive = false;
@@ -127,7 +127,7 @@ private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out int
 
 @wrapMethod(WorldMapMenuGameController)
 protected cb func OnZoomLevelChanged(oldLevel: Int32, newLevel: Int32) -> Bool {
-  let system = MarkersSystem.Get();
+  let system = MarkerRegistry.Get();
   if IsDefined(system) {
     system.SetZoomLevels(newLevel, this.GetTotalZoomLevels(), this.GetCurrentZoom());
   };
@@ -136,7 +136,7 @@ protected cb func OnZoomLevelChanged(oldLevel: Int32, newLevel: Int32) -> Bool {
 
 @addMethod(BaseWorldMapMappinController)
 protected func ApplyMarkersZoom(out opacity: Float, out interactive: Bool) -> Void {
-  let system = MarkersSystem.Get();
+  let system = MarkerRegistry.Get();
   if !IsDefined(system) {
     return;
   };
@@ -264,7 +264,7 @@ protected cb func OnUpdate() -> Bool {
 /** Closing the map drops the zoom level, the way the old project did. */
 @wrapMethod(WorldMapMenuGameController)
 protected cb func OnEntityDetached() -> Bool {
-  let system = MarkersSystem.Get();
+  let system = MarkerRegistry.Get();
   if IsDefined(system) {
     system.ResetZoom();
   };

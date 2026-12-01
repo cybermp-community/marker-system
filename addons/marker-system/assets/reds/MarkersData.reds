@@ -59,7 +59,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
     if this.durationMs <= 0.0 || ArraySize(this.keys) == 0 {
       return;
     };
-    let elapsed: Float = MarkersSystem.NowSeconds() - this.startedAt;
+    let elapsed: Float = MarkerRegistry.NowSeconds() - this.startedAt;
     let t: Float = elapsed * 1000.0 / this.durationMs;
     if this.loop {
       t = t - Cast<Float>(Cast<Int32>(t));
@@ -93,7 +93,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
     if span > 0.0 {
       local = (t - from.at) / span;
     };
-    let eased: Float = MarkersSystem.Ease(from.easing, local);
+    let eased: Float = MarkerRegistry.Ease(from.easing, local);
     color = MarkersColor.Lerp(from.color, to.color, eased);
     scale = from.scale + (to.scale - from.scale) * eased;
     rotation = from.rotation + (to.rotation - from.rotation) * eased;

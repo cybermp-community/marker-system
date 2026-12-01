@@ -6,14 +6,14 @@
  * itself is REDscript only; this file is the published surface.
  *
  * ```ts
- * import type { MarkersBridge } from 'markers';
+ * import type { MarkerSystem } from 'markers';
  * declare global {
- *   const mp: MpClient & { game: MpClient['game'] & { MarkersBridge?: MarkersBridge } };
+ *   const mp: MpClient & { game: MpClient['game'] & { MarkerSystem?: MarkerSystem } };
  * }
  * ```
  */
 
-export interface MarkersBridge {
+export interface MarkerSystem {
   /** `"markers v5 loaded"` when the REDscript half is compiled in. */
   Probe(): string;
   /** Contract version; bump together with the argument lists. */

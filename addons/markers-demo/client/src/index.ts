@@ -1,5 +1,5 @@
 /**
- * Demo for the markers addon. Every call goes through `mp.game.MarkersBridge`:
+ * Demo for the markers addon. Every call goes through `mp.game.MarkerSystem`:
  * the addon itself is REDscript only, and its animation runs in the game.
  *
  * It registers one marker per atlas texture part on a 6-wide grid 50 m apart,
@@ -221,7 +221,7 @@ const markers: DemoMarker[] = [
   })),
 ];
 
-function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: DemoMarker): void {
+function register(bridge: NonNullable<typeof mp.game.MarkerSystem>, marker: DemoMarker): void {
   bridge.Begin(
     marker.id,
     marker.title,
@@ -256,7 +256,7 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
  * Registers the markers 400 ms apart, each logged before it goes in, so a crash
  * names the marker instead of the whole batch. The teleport runs last.
  */
-function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
+function spawn(bridge: NonNullable<typeof mp.game.MarkerSystem>): void {
   console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
   for (const [index, marker] of markers.entries()) {
     setTimeout(() => {
@@ -293,7 +293,7 @@ function spawn(bridge: NonNullable<typeof mp.game.MarkersBridge>): void {
  * attach to `mp.game` only once the world is loaded, so the demo polls for the
  * player and the bridge instead of trusting a hook.
  */
-function waitForGame(then: (bridge: NonNullable<typeof mp.game.MarkersBridge>) => void): void {
+function waitForGame(then: (bridge: NonNullable<typeof mp.game.MarkerSystem>) => void): void {
   const hooks = Object.keys(mp.game).filter((name) => name.startsWith('on'));
   console.log('[markers-demo] game hooks:', hooks.join(',') || '(none)');
 
@@ -302,12 +302,12 @@ function waitForGame(then: (bridge: NonNullable<typeof mp.game.MarkersBridge>) =
   const poll = setInterval(() => {
     attempts += 1;
     let player: unknown;
-    let bridge: typeof mp.game.MarkersBridge;
+    let bridge: typeof mp.game.MarkerSystem;
     try {
       // Read `mp.game` fresh every tick: the runtime can replace the object
       // after load, and a captured reference then stays empty.
       player = mp.game.GetPlayer?.();
-      bridge = mp.game.MarkersBridge;
+      bridge = mp.game.MarkerSystem;
     } catch (error) {
       console.log('[markers-demo] probe threw:', String(error));
       clearInterval(poll);

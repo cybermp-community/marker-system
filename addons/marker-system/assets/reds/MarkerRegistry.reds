@@ -1,14 +1,14 @@
 /** Re-arms itself: the only per-frame driver the addon needs. */
-public class MarkersTickCallback extends DelayCallback {
+public class MarkerTickCallback extends DelayCallback {
   public func Call() -> Void {
-    let system: ref<MarkersSystem> = MarkersSystem.Get();
+    let system: ref<MarkerRegistry> = MarkerRegistry.Get();
     if IsDefined(system) {
       system.Tick();
     };
   }
 }
 
-public class MarkersSystem extends ScriptableSystem {
+public class MarkerRegistry extends ScriptableSystem {
   private let m_mappinSystem: ref<MappinSystem>;
   private let m_records: array<ref<MarkersRecord>>;
   private let m_ticking: Bool;
@@ -19,12 +19,12 @@ public class MarkersSystem extends ScriptableSystem {
   public let hasZoom: Bool;
   public let zoomTotal: Int32;
 
-  public static func Get() -> ref<MarkersSystem> {
+  public static func Get() -> ref<MarkerRegistry> {
     let container = GameInstance.GetScriptableSystemsContainer(GetGameInstance());
     if !IsDefined(container) {
       return null;
     };
-    return container.Get(n"MarkersSystem") as MarkersSystem;
+    return container.Get(n"MarkerRegistry") as MarkerRegistry;
   }
 
   /** Monotonic seconds since the game instance started: the animation clock. */
@@ -51,7 +51,7 @@ public class MarkersSystem extends ScriptableSystem {
       this.m_ticking = false;
       return;
     };
-    delay.DelayCallback(new MarkersTickCallback(), 0.05, false);
+    delay.DelayCallback(new MarkerTickCallback(), 0.05, false);
   }
 
   /** One animation step for every marker that has a timeline. */
@@ -80,7 +80,7 @@ public class MarkersSystem extends ScriptableSystem {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if IsDefined(record) {
       ArrayClear(record.data.keys);
-      record.data.startedAt = MarkersSystem.NowSeconds();
+      record.data.startedAt = MarkerRegistry.NowSeconds();
       record.data.title = title;
       record.data.description = description;
       record.data.icon = StringToName(part);
@@ -105,7 +105,7 @@ public class MarkersSystem extends ScriptableSystem {
     data.position = position;
     data.durationMs = 0.0;
     data.loop = true;
-    data.startedAt = MarkersSystem.NowSeconds();
+    data.startedAt = MarkerRegistry.NowSeconds();
     data.m_isQuest = true;
     data.m_showOnMiniMap = true;
     data.m_textureID = t"MappinIcons.GenericDeviceMappin";
@@ -168,7 +168,7 @@ public class MarkersSystem extends ScriptableSystem {
       this.m_mappinSystem.SetMappinPosition(record.mappin, record.position);
       return true;
     };
-    record.data.startedAt = MarkersSystem.NowSeconds();
+    record.data.startedAt = MarkerRegistry.NowSeconds();
     record.mappin = this.Register(id, record.position, record.data);
     record.registered = true;
     record.registeredMask = record.data.surfaceMask;
@@ -370,7 +370,7 @@ public class MarkersSystem extends ScriptableSystem {
 
   private func Register(id: String, position: Vector4, data: ref<MarkersMappinData>) -> NewMappinID {
     let info: MappinData;
-    info.mappinType = MarkersSystem.MappinTypeFor();
+    info.mappinType = MarkerRegistry.MappinTypeFor();
     info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
     info.active = data.visible;
     info.visibleThroughWalls = data.m_visibleThroughWalls;

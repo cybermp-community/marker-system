@@ -10,9 +10,7 @@ function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
-const reds = stripComments(
-  readFileSync(resolve(here, '../assets/reds/MarkersBridge.reds'), 'utf8'),
-);
+const reds = stripComments(readFileSync(resolve(here, '../assets/reds/MarkerSystem.reds'), 'utf8'));
 const publishedTypes = stripComments(readFileSync(resolve(here, '../shared/src/index.ts'), 'utf8'));
 
 function names(params: string): string[] {
@@ -24,13 +22,13 @@ function names(params: string): string[] {
 
 function redsNames(method: string): string[] {
   const match = new RegExp(`func ${method}\\(([^)]*)\\)`).exec(reds);
-  assert.ok(match, `MarkersBridge.${method} is missing from MarkersBridge.reds`);
+  assert.ok(match, `MarkerSystem.${method} is missing from MarkerSystem.reds`);
   return names(match[1] ?? '');
 }
 
 function declaredNames(source: string, method: string, where: string): string[] {
   const match = new RegExp(`\\n  ${method}\\(([^)]*)\\)`).exec(source);
-  assert.ok(match, `MarkersBridge.${method} is missing from ${where}`);
+  assert.ok(match, `MarkerSystem.${method} is missing from ${where}`);
   return names(match[1] ?? '');
 }
 
@@ -51,7 +49,7 @@ const expected: Record<string, string[]> = {
 
 test('the REDscript bridge matches the contract argument lists', () => {
   for (const [method, order] of Object.entries(expected)) {
-    assert.deepEqual(redsNames(method), order, `MarkersBridge.reds ${method}`);
+    assert.deepEqual(redsNames(method), order, `MarkerSystem.reds ${method}`);
   }
 });
 
@@ -76,7 +74,7 @@ test('no bridge method takes more than eight arguments', () => {
   for (const method of Object.keys(expected)) {
     assert.ok(
       redsNames(method).length <= 8,
-      `MarkersBridge.${method} takes ${redsNames(method).length} arguments`,
+      `MarkerSystem.${method} takes ${redsNames(method).length} arguments`,
     );
   }
 });
@@ -87,12 +85,12 @@ test('the contract version is 5', () => {
 
 test('a repeated Begin clears keyframes and restarts the timeline', () => {
   const system = stripComments(
-    readFileSync(resolve(here, '../assets/reds/MarkersSystem.reds'), 'utf8'),
+    readFileSync(resolve(here, '../assets/reds/MarkerRegistry.reds'), 'utf8'),
   );
   const branch = /if IsDefined\(record\) \{([\s\S]*?)record\.data\.title/.exec(system);
   assert.ok(branch, 'BeginMarker lost its update branch');
   assert.match(branch[1] ?? '', /ArrayClear\(record\.data\.keys\)/);
-  assert.match(branch[1] ?? '', /record\.data\.startedAt = MarkersSystem\.NowSeconds\(\)/);
+  assert.match(branch[1] ?? '', /record\.data\.startedAt = MarkerRegistry\.NowSeconds\(\)/);
 });
 
 test('the sampler clamps the phase into the keyed range', () => {

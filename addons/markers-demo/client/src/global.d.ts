@@ -2,10 +2,10 @@ import type { MpClient } from '@cybermp/client-types';
 
 /**
  * The `markers` addon's public contract, written here by hand: the demo does
- * not import the addon, it only calls `mp.game.MarkersBridge`. Any project
+ * not import the addon, it only calls `mp.game.MarkerSystem`. Any project
  * that installs `markers` does the same and gets typed calls for free.
  */
-export interface MarkersBridgeDemo {
+export interface MarkerSystemDemo {
   Probe(): string;
   GetVersion(): number;
   Begin(
@@ -46,5 +46,5 @@ export interface MarkersBridgeDemo {
 }
 
 declare global {
-  const mp: MpClient & { game: MpClient['game'] & { MarkersBridge?: MarkersBridgeDemo } };
+  const mp: MpClient & { game: MpClient['game'] & { MarkerSystem?: MarkerSystemDemo } };
 }

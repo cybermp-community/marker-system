@@ -24,7 +24,7 @@ published in `types/index.d.ts`; every call carries at most eight arguments, bec
 the JS bridge crashes the client on longer argument lists.
 
 ```ts
-const bridge = mp.game.MarkersBridge;
+const bridge = mp.game.MarkerSystem;
 
 bridge?.Begin(
   'cap-1',
@@ -61,9 +61,9 @@ Type declarations ship in `types/index.d.ts`, so a consumer can add the class to
 own `mp` global:
 
 ```ts
-import type { MarkersBridge } from 'markers';
+import type { MarkerSystem } from 'markers';
 declare global {
-  const mp: MpClient & { game: MpClient['game'] & { MarkersBridge?: MarkersBridge } };
+  const mp: MpClient & { game: MpClient['game'] & { MarkerSystem?: MarkerSystem } };
 }
 ```
 
@@ -115,7 +115,7 @@ it replaces the part, it does not combine with it.
 ## Development
 
 ```bash
-pnpm --filter gangwar-markers test     # contract parity between MarkersBridge.reds and the types
+pnpm --filter gangwar-markers test     # contract parity between MarkerSystem.reds and the types
 pnpm exec cybermp build --no-browser  # compiles the .reds; the addon has no client bundle
 pnpm exec cybermp check
 pnpm exec cybermp pack markers --tarball
