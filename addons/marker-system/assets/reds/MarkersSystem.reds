@@ -304,7 +304,8 @@ public class MarkersSystem extends ScriptableSystem {
         animated = animated + 1;
       };
     };
-    return "rec=" + ToString(ArraySize(this.m_records)) + " keys=" + ToString(keys) + " timed=" + ToString(animated);
+    let zoom: String = this.hasZoom ? ToString(this.zoomLevel) : "?";
+    return "rec=" + ToString(ArraySize(this.m_records)) + " keys=" + ToString(keys) + " timed=" + ToString(animated) + " zoom=" + zoom;
   }
 
   public func SetZoomLevel(level: Int32) -> Void {
