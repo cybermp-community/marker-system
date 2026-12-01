@@ -75,9 +75,14 @@ rescales or rotates a live marker outside the timeline; `SetVisible` is separate
 
 ## Limits
 
-- Icons come from the vanilla `mappin_icons.inkatlas`; `icon` is a _texture part
-  name_ (`apartment`, `dynamic_event`, `outpost`, `Hit`, `Allow`, `BackOut`, ...),
-  not a TweakDB icon id. There is no custom atlas and no `.archive`.
+- `icon` is a _texture part name_ of the vanilla `mappin_icons.inkatlas`
+  (`apartment`, `dynamic_event`, `wait`, `outpost`, `Hit`, `Allow`, `BackOut`, ...).
+  The same part is drawn on the world map, the minimap and in 3D — 3D only agrees
+  because the vanilla `UpdateIcon` body is skipped for our mappins. There is no
+  custom atlas and no `.archive`; `shared/src/icons.ts` exports `MAPPIN_PARTS`.
+- `Texture(id, 'MappinIcons.<Name>')` sets the TweakDB icon instead. The engine
+  then draws that record on its own, so use it only when a TweakDB record is a
+  better fit; it replaces the part, it does not combine with it.
 - The world-map zoom range only affects the world map, not the minimap or 3D.
 - `surfaces` is recorded but not yet enforced: one mappin definition serves all
   three surfaces, because a filter group resolves one definition per variant.
