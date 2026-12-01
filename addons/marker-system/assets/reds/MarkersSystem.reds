@@ -1,6 +1,17 @@
+/** Re-arms itself: the only per-frame driver the addon needs. */
+public class MarkersTickCallback extends DelayCallback {
+  public func Call() -> Void {
+    let system: ref<MarkersSystem> = MarkersSystem.Get();
+    if IsDefined(system) {
+      system.Tick();
+    };
+  }
+}
+
 public class MarkersSystem extends ScriptableSystem {
   private let m_mappinSystem: ref<MappinSystem>;
   private let m_records: array<ref<MarkersRecord>>;
+  private let m_ticking: Bool;
 
   public let zoomLevel: Int32;
   public let hasZoom: Bool;
@@ -20,6 +31,34 @@ public class MarkersSystem extends ScriptableSystem {
 
   private final func OnPlayerAttach(request: ref<PlayerAttachRequest>) -> Void {
     this.EnsureMappinSystem();
+  }
+
+  /** Starts the animation tick; harmless to call repeatedly. */
+  public func EnsureTick() -> Void {
+    if this.m_ticking {
+      return;
+    };
+    this.m_ticking = true;
+    this.ScheduleTick();
+  }
+
+  private func ScheduleTick() -> Void {
+    let delay: ref<DelaySystem> = GameInstance.GetDelaySystem(this.GetGameInstance());
+    if !IsDefined(delay) {
+      this.m_ticking = false;
+      return;
+    };
+    delay.DelayCallback(new MarkersTickCallback(), 0.05, false);
+  }
+
+  /** One animation step for every marker that has a timeline. */
+  public func Tick() -> Void {
+    this.ScheduleTick();
+    for record in this.m_records {
+      if record.data.durationMs > 0.0 && ArraySize(record.data.keys) > 0 {
+        record.data.Refresh();
+      };
+    };
   }
 
   public func EnsureMappinSystem() -> Bool {
@@ -248,6 +287,7 @@ public class MarkersSystem extends ScriptableSystem {
     key.rotation = rotation;
     key.easing = easing;
     ArrayPush(record.data.keys, key);
+    this.EnsureTick();
     return true;
   }
 
