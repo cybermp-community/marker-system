@@ -25,9 +25,8 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
   icon.UnbindProperty(n"tintColor");
   icon.SetTintColor(new HDRColor(MarkersColor.Red(sampledColor), MarkersColor.Green(sampledColor), MarkersColor.Blue(sampledColor), 1.0));
   icon.SetScale(new Vector2(sampledScale, sampledScale));
-  if sampledRotation != 0.0 {
-    icon.SetRotation(sampledRotation * 57.2957795);
-  };
+  icon.SetRenderTransformPivot(new Vector2(0.5, 0.5));
+  icon.SetRotation(sampledRotation * 57.2957795);
 }
 
 /** Tint and scale, applied from the sampled timeline values. */
@@ -40,9 +39,10 @@ protected func ApplyMarkersValues(color: Uint32, scale: Float, rotation: Float) 
   icon.UnbindProperty(n"tintColor");
   icon.SetTintColor(new HDRColor(MarkersColor.Red(color), MarkersColor.Green(color), MarkersColor.Blue(color), 1.0));
   icon.SetScale(new Vector2(scale, scale));
-  if rotation != 0.0 {
-    icon.SetRotation(rotation * 57.2957795);
-  };
+  // A pivot at the centre keeps a rotated icon in place; without it the widget
+  // swings around its top-left corner and leaves the frame.
+  icon.SetRenderTransformPivot(new Vector2(0.5, 0.5));
+  icon.SetRotation(rotation * 57.2957795);
 }
 
 
