@@ -107,3 +107,24 @@ public final func UnselectMappin() -> Void {
     this.ApplyMarkersView(data);
   };
 }
+
+/** Minimap icons are re-applied every frame: this is the mod's own hook. */
+@wrapMethod(MinimapDeviceMappinController)
+protected func Update() -> Void {
+  wrappedMethod();
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) {
+    this.ApplyMarkersView(data);
+  };
+}
+
+/** 3D world mappins tick through `OnUpdate`. */
+@wrapMethod(GameplayMappinController)
+protected cb func OnUpdate() -> Bool {
+  let result: Bool = wrappedMethod();
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) {
+    this.ApplyMarkersView(data);
+  };
+  return result;
+}
