@@ -30,6 +30,7 @@ export interface MarkersBridgeDemo {
   ): boolean;
   Flags(id: string, loop: boolean, throughWalls: boolean): boolean;
   Commit(id: string): boolean;
+  Texture(id: string, texture: number): boolean;
   Paint(id: string, color: number, scale: number, rotation: number): boolean;
   SetKey(
     id: string,

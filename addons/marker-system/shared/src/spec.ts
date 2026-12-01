@@ -30,6 +30,8 @@ export interface MarkerSpec {
   scale?: number;
   rotation?: number;
   distance?: number;
+  /** TweakDB icon index for the 3D renderer (0 generic, 1 quest, 2 fast travel, ...). */
+  texture?: number;
   /** Draw the marker through walls and props. Defaults to false. */
   throughWalls?: boolean;
   zoom?: { min?: number; max?: number };
@@ -58,6 +60,7 @@ export interface NormalizedMarker {
   rotation: number;
   distance: number;
   throughWalls: boolean;
+  texture: number;
   zoomMin: number;
   zoomMax: number;
   surfaceMask: number;
@@ -192,6 +195,7 @@ export function normalizeSpec(spec: MarkerSpec): NormalizedMarker {
     rotation,
     distance,
     throughWalls: spec.throughWalls ?? false,
+    texture: spec.texture ?? 0,
     zoomMin,
     zoomMax,
     surfaceMask: surfaceMaskOf(spec.surfaces),

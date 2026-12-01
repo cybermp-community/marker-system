@@ -21,6 +21,10 @@ function fakeBridge() {
       calls.push('Commit');
       return true;
     },
+    Texture: () => {
+      calls.push('Texture');
+      return true;
+    },
     Paint: () => {
       calls.push('Paint');
       return true;

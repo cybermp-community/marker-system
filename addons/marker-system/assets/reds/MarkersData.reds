@@ -3,6 +3,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let title: String;
   public let description: String;
   public let icon: CName;
+  public let textureId: TweakDBID;
   public let color: Uint32;
   public let scale: Float;
   public let rotation: Float;

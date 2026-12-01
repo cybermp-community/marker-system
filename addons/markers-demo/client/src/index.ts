@@ -52,6 +52,7 @@ interface DemoMarker {
   durationMs: number;
   loop?: boolean;
   throughWalls?: boolean;
+  texture?: number;
 }
 
 /** One marker per capture-point texture part, 25 m apart along the street. */
@@ -67,6 +68,7 @@ const iconMarkers: DemoMarker[] = CAPTURE_ICONS.map((icon, index) => ({
   keys: [],
   durationMs: 0,
   throughWalls: true,
+  texture: index,
 }));
 
 /** Animation checks, a second row 25 m behind the icons. */
@@ -165,6 +167,7 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     marker.durationMs,
   );
   bridge.Flags(marker.id, marker.loop ?? true, marker.throughWalls ?? true);
+  bridge.Texture(marker.id, marker.texture ?? 0);
   const ok = bridge.Commit(marker.id);
   console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
 }

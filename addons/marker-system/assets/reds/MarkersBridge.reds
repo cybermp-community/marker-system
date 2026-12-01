@@ -40,6 +40,14 @@ public class MarkersBridge extends IScriptable {
     return system.SetMarkerFlags(id, loop, throughWalls);
   }
 
+  public static func Texture(id: String, texture: Int32) -> Bool {
+    let system = MarkersSystem.Get();
+    if !IsDefined(system) {
+      return false;
+    };
+    return system.SetTextureId(id, texture);
+  }
+
   public static func Commit(id: String) -> Bool {
     let system = MarkersSystem.Get();
     if !IsDefined(system) {

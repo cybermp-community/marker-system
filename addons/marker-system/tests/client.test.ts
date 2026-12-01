@@ -25,6 +25,10 @@ function fakePort() {
       calls.push(['Commit', id]);
       return true;
     },
+    Texture: (id, texture) => {
+      calls.push(['Texture', id, texture]);
+      return true;
+    },
     Paint: (...args) => {
       calls.push(['Paint', ...args] as Call);
       return true;
@@ -83,8 +87,9 @@ test('upsert stages style, flags and commit in order', () => {
   createMarkers(port).upsert(spec);
   assert.deepEqual(calls[1], ['Style', 'cap-1', 1.5, 0, 100, -1, -1, 7, 500]);
   assert.deepEqual(calls[2], ['Flags', 'cap-1', true, false]);
-  assert.deepEqual(calls[3], ['Commit', 'cap-1']);
-  assert.equal(calls.length, 4);
+  assert.deepEqual(calls[3], ['Texture', 'cap-1', 0]);
+  assert.deepEqual(calls[4], ['Commit', 'cap-1']);
+  assert.equal(calls.length, 5);
 });
 
 test('a repeated upsert of the same declaration sends nothing', () => {

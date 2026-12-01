@@ -7,6 +7,19 @@ public class MarkersPatchesUtil extends IScriptable {
   }
 }
 
+/** Tint and scale only: used where the engine draws the TweakDB icon itself. */
+@addMethod(BaseMappinBaseController)
+protected func ApplyMarkersTint(data: ref<MarkersMappinData>) -> Void {
+  let icon = inkWidgetRef.Get(this.iconWidget);
+  if !IsDefined(icon) {
+    return;
+  };
+  data.Bind(this);
+  icon.UnbindProperty(n"tintColor");
+  icon.SetTintColor(new HDRColor(MarkersColor.Red(data.color), MarkersColor.Green(data.color), MarkersColor.Blue(data.color), 1.0));
+  icon.SetScale(new Vector2(data.scale, data.scale));
+}
+
 @addMethod(BaseMappinBaseController)
 protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
   let system = MarkersSystem.Get();
@@ -37,7 +50,7 @@ private func UpdateIcon() -> Void {
   wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
-    this.ApplyMarkersView(data);
+    this.ApplyMarkersTint(data);
   };
 }
 
@@ -184,7 +197,7 @@ protected cb func OnUpdate() -> Bool {
     // selector diamond and a portal icon on top of the mappin icon.
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
     inkWidgetRef.SetVisible(this.m_selector, false);
-    this.ApplyMarkersView(data);
+    this.ApplyMarkersTint(data);
   };
   return result;
 }
