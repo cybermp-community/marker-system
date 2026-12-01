@@ -1,0 +1,27 @@
+{
+  "name": "marker-system",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CyberMP addon: declarative markers for the world map, minimap and 3D world.",
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=22.13.0 <23 || >=23.5.0"
+  },
+  "scripts": {
+    "build": "cybermp build",
+    "check": "cybermp check",
+    "download": "cybermp download",
+    "lint": "biome check .",
+    "dev": "cybermp run",
+    "prod": "cybermp run --prod",
+    "pack": "cybermp pack marker-system --tarball",
+    "test": "pnpm -r test && node --test scripts/check-version.test.mjs scripts/release.test.mjs",
+    "types:build": "pnpm --filter @cybermp-community/marker-system-shared run types:emit",
+    "typecheck": "pnpm -r --if-present run typecheck"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@cybermp-community/resource-builder": "^0.4.2"
+  }
+}

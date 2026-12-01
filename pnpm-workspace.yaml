@@ -1,0 +1,13 @@
+packages:
+  - "addons/*"
+  - "addons/*/browser"
+  - "addons/*/client"
+  - "addons/*/server"
+  - "addons/*/shared"
+
+allowBuilds:
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - "@cybermp-community/addon@0.4.2"
+  - "@cybermp-community/resource-builder@0.4.2"

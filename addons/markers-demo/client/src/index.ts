@@ -1,4 +1,4 @@
-import type { Easing, MappinPart, MarkerSystem } from '../../../markers/shared/src/index';
+import type { Easing, MappinPart, MarkerSystem } from '../../../marker-system/shared/src/index';
 
 /**
  * Demo for the marker-system addon. Every call goes through `mp.game.MarkerSystem`:

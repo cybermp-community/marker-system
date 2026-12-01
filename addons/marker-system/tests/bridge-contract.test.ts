@@ -72,7 +72,7 @@ test('the shipped declarations match a fresh emit from the shared realm', (t) =>
   });
 
   const files = readdirSync(out, { recursive: true }).sort();
-  const hint = 'Regenerate with pnpm --dir addons/markers/shared run types:emit';
+  const hint = 'Regenerate with pnpm --dir addons/marker-system/shared run types:emit';
   assert.deepEqual(readdirSync(generated, { recursive: true }).sort(), files, hint);
   for (const file of files) {
     if (file.endsWith('.d.ts')) {

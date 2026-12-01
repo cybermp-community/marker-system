@@ -4,5 +4,5 @@ file = ["./assets/**/*"]
 use_game_natives = true
 hotreload = true
 
-author = "gangwar"
+author = "cybermp-community"
 version = "0.1.0"

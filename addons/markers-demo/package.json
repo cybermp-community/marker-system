@@ -1,7 +1,7 @@
 {
-  "name": "gangwar-markers-demo",
+  "name": "marker-system-demo",
   "version": "0.1.0",
-  "description": "CyberMP addon `markers-demo`.",
+  "description": "Development addon: places markers through @cybermp-community/marker-system for in-game checks.",
   "private": true,
   "type": "module",
   "cybermp": {
