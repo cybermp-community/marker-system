@@ -33,12 +33,12 @@ public class MarkersBridge extends IScriptable {
     return system.StyleMarker(id, scale, rotation, distance, zoomMin, zoomMax, surfaceMask, durationMs);
   }
 
-  public static func Flags(id: String, loop: Bool, keyCount: Int32, throughWalls: Bool) -> Bool {
+  public static func Flags(id: String, loop: Bool, throughWalls: Bool) -> Bool {
     let system = MarkersSystem.Get();
     if !IsDefined(system) {
       return false;
     };
-    return system.SetMarkerFlags(id, loop, keyCount, throughWalls);
+    return system.SetMarkerFlags(id, loop, throughWalls);
   }
 
   public static func Commit(id: String) -> Bool {
@@ -55,14 +55,6 @@ public class MarkersBridge extends IScriptable {
       return false;
     };
     return system.PaintMarker(id, color, scale, rotation);
-  }
-
-  public static func SetKey(id: String, index: Int32, at: Float, color: Uint32, scale: Float, rotation: Float, easing: Int32) -> Void {
-    let system = MarkersSystem.Get();
-    if !IsDefined(system) {
-      return;
-    };
-    system.SetKey(id, index, at, color, scale, rotation, easing);
   }
 
   public static func Remove(id: String) -> Void {

@@ -179,19 +179,8 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     SURFACE_MASK,
     marker.durationMs,
   );
-  bridge.Flags(marker.id, marker.loop ?? true, marker.keys.length, marker.throughWalls ?? true);
+  bridge.Flags(marker.id, marker.loop ?? true, marker.throughWalls ?? true);
   const ok = bridge.Commit(marker.id);
-  for (const [keyIndex, key] of marker.keys.entries()) {
-    bridge.SetKey(
-      marker.id,
-      keyIndex,
-      key.at,
-      key.color ?? marker.color,
-      key.scale ?? marker.scale ?? 1,
-      key.rotation ?? 0,
-      key.easing ?? 0,
-    );
-  }
   console.log(`[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'}`);
 }
 

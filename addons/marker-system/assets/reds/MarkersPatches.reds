@@ -18,13 +18,17 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
     return;
   };
   data.Bind(this);
-  let value: MarkersValue = system.ValueAt(data);
+  // One clock only: the caller animates through `Paint` and these fields are
+  // whatever the last paint wrote. REDscript does not interpolate on its own.
+  let red: Float = MarkersColor.Red(data.color);
+  let green: Float = MarkersColor.Green(data.color);
+  let blue: Float = MarkersColor.Blue(data.color);
   inkImageRef.SetAtlasResource(this.iconWidget, r"base\\gameplay\\gui\\common\\icons\\mappin_icons.inkatlas");
   inkImageRef.SetTexturePart(this.iconWidget, data.icon);
   icon.UnbindProperty(n"tintColor");
-  icon.SetTintColor(new HDRColor(value.r, value.g, value.b, 1.0));
-  icon.SetScale(new Vector2(value.scale, value.scale));
-  icon.SetRotation(value.rotation * 57.2957795);
+  icon.SetTintColor(new HDRColor(red, green, blue, 1.0));
+  icon.SetScale(new Vector2(data.scale, data.scale));
+  icon.SetRotation(data.rotation * 57.2957795);
 }
 
 @wrapMethod(BaseWorldMapMappinController)

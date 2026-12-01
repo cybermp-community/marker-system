@@ -33,19 +33,10 @@ export interface MarkersBridgePort {
     surfaceMask: number,
     durationMs: number,
   ): boolean;
-  Flags(id: string, loop: boolean, keyCount: number, throughWalls: boolean): boolean;
+  Flags(id: string, loop: boolean, throughWalls: boolean): boolean;
   /** Recolours/rescales/resizes an already-committed marker right now. */
   Paint(id: string, color: number, scale: number, rotation: number): boolean;
   Commit(id: string): boolean;
-  SetKey(
-    id: string,
-    index: number,
-    at: number,
-    color: number,
-    scale: number,
-    rotation: number,
-    easing: number,
-  ): void;
   Remove(id: string): void;
   SetVisible(id: string, visible: boolean): void;
   Clear(): void;
@@ -111,11 +102,8 @@ export function createMarkers(
       norm.surfaceMask,
       norm.durationMs,
     );
-    port.Flags(norm.id, norm.loop, norm.keys.length, norm.throughWalls);
+    port.Flags(norm.id, norm.loop, norm.throughWalls);
     port.Commit(norm.id);
-    for (const [index, key] of norm.keys.entries()) {
-      port.SetKey(norm.id, index, key.at, key.color, key.scale, key.rotation, key.easing);
-    }
   }
 
   function commit(spec: MarkerSpec): boolean {

@@ -38,25 +38,14 @@ export interface MarkersBridge {
     durationMs: number,
   ): boolean;
 
-  /** Loop flag, through-walls drawing, and a reset of the timeline for `SetKey`. */
-  Flags(id: string, loop: boolean, keyCount: number, throughWalls: boolean): boolean;
+  /** Loop flag and through-walls drawing. */
+  Flags(id: string, loop: boolean, throughWalls: boolean): boolean;
 
   /** Registers the mappin, or moves/re-registers it if the surfaces changed. */
   Commit(id: string): boolean;
 
   /** Recolours, rescales or rotates a committed marker right now. */
   Paint(id: string, color: number, scale: number, rotation: number): boolean;
-
-  /** Fills keyframe `index` (0..keyCount-1) of an existing marker. */
-  SetKey(
-    id: string,
-    index: number,
-    at: number,
-    color: number,
-    scale: number,
-    rotation: number,
-    easing: number,
-  ): void;
 
   Remove(id: string): void;
   SetVisible(id: string, visible: boolean): void;

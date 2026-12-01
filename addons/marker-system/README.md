@@ -43,21 +43,20 @@ bridge?.Style(
   100, // distance, metres (3D only)
   -1, // zoomMin, -1 = unbounded
   -1, // zoomMax
-  7, // surfaces: world=1, map=2, minimap=4
-  2000,
-); // durationMs, 0 = static
+  7, // surfaces (recorded; one definition serves all three today)
+  0,
+); // durationMs, informational for the caller's own timer
 
 bridge?.Flags(
   'cap-1',
   true, // loop
-  2, // keyCount
   true,
 ); // throughWalls
 
 bridge?.Commit('cap-1'); // registers the mappin
 
-bridge?.SetKey('cap-1', 0, 0, 0xffff0000, 1, 0, 0);
-bridge?.SetKey('cap-1', 1, 1, 0xff00ff00, 2, 0, 3);
+// Animation is the caller's clock: compute the value and paint it.
+bridge?.Paint('cap-1', 0xff00ff00, 2, 0);
 ```
 
 Type declarations ship in `types/index.d.ts`, so a consumer can add the class
@@ -71,9 +70,10 @@ declare global {
 ```
 
 `Begin`/`Style`/`Flags` write the declaration, `Commit` registers or moves the
-mappin, and `SetKey` fills the timeline (a re-`Commit` clears it).
-`SetVisible` is separate. Changing `surfaceMask` re-registers the mappin under
-the same string id.
+mappin, `Paint` changes colour, scale and rotation on a live marker.
+`SetVisible` is separate. REDscript does not interpolate: the addon's own facade
+(`createMarkers().tick()`) walks a timeline and calls `Paint`; a caller that talks
+to the bridge directly drives the clock itself, the way `markers-demo` does.
 
 ## Limits
 
