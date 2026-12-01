@@ -343,8 +343,9 @@ public class MarkersSystem extends ScriptableSystem {
 
   private func Register(id: String, position: Vector4, data: ref<MarkersMappinData>) -> NewMappinID {
     let info: MappinData;
-    info.mappinType = MarkersSystem.MappinTypeFor();
-    info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
+    let near: Bool = data.zoomMin >= 0 || data.zoomMax >= 0;
+    info.mappinType = MarkersSystem.MappinTypeFor(near);
+    info.variant = near ? gamedataMappinVariant.CustomPositionVariant : gamedataMappinVariant.CPO_PingGoHereVariant;
     info.active = data.visible;
     info.visibleThroughWalls = data.m_visibleThroughWalls;
     info.debugCaption = id;
@@ -357,7 +358,10 @@ public class MarkersSystem extends ScriptableSystem {
    * variant maps to a single definition, and several definitions on one variant
    * stop the world-map filter group from resolving.
    */
-  private static func MappinTypeFor() -> TweakDBID {
+  private static func MappinTypeFor(near: Bool) -> TweakDBID {
+    if near {
+      return t"Mappins.MarkersMappinNearDefinition";
+    };
     return t"Mappins.MarkersMappinDefinition";
   }
 }

@@ -40,3 +40,35 @@ WorldMap.ZoomLevelExtraMappins.mappinFilterGroups:
 
 WorldMap.ZoomLevelSubDistricts.mappinFilterGroups:
   - !append-once WorldMap.MarkersFilterGroup
+
+# Second band: markers that should appear only on the closer zoom tiers.
+Mappins.MarkersVariantNear:
+  $type: gamedataMappinVariant_Record
+  enumName: CustomPositionVariant
+
+WorldMap.MarkersNearFilter:
+  $type: gamedataWorldMapFilter_Record
+  enumName: CommonFilter
+
+WorldMap.MarkersNearFilterGroup:
+  $type: gamedataMappinUIFilterGroup_Record
+  filterName: Markers-NearFilterName
+  filterType: WorldMap.MarkersNearFilter
+  mappins:
+    - Mappins.MarkersVariantNear
+  shouldCollectMappins: False
+
+Mappins.MarkersMappinNearDefinition:
+  $type: gamedataMappinDefinition_Record
+  showInWorld: True
+  showOnMap: True
+  showOnMinimap: True
+  visibilityRange: 0
+  possibleVariants:
+    - Mappins.MarkersVariantNear
+
+WorldMap.ZoomLevelExtraMappins.mappinFilterGroups:
+  - !append-once WorldMap.MarkersNearFilterGroup
+
+WorldMap.ZoomLevelSubDistricts.mappinFilterGroups:
+  - !append-once WorldMap.MarkersNearFilterGroup

@@ -93,9 +93,13 @@ it replaces the part, it does not combine with it.
 - `distance` caps the marker's 3D visibility: past that many metres the addon hides
   the icon itself, so it works on any mappin type. `0` means unlimited; the default
   is 100. The world map and the minimap always draw it.
-- The world-map zoom range only affects the world map, not the minimap or 3D; the
-  level is tracked from `WorldMapMenuGameController.OnZoomLevelChanged` and applied
-  to the mappin's native `inZoomLevel` state on every update.
+- Zoom is resolved by the engine per mappin *type*, so the addon ships two bands
+  instead of arbitrary ranges: a marker with `zoomMin`/`zoomMax` at `-1` joins the
+  band that is listed in every world-map zoom tier, and a marker with any
+  non-negative bound joins the band registered only in the closer tiers
+  (`ZoomLevelExtraMappins`, `ZoomLevelSubDistricts`). Zoom never affects the
+  minimap or 3D. A hook that re-applied the range every map frame crashed the
+  client, so the ranges are data, not code.
 - `surfaces` is recorded but not yet enforced: one mappin definition serves all
   three surfaces, because a filter group resolves one definition per variant.
 - `throughWalls` defaults to false; a marker inside a building is invisible in 3D

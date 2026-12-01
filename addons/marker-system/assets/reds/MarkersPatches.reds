@@ -87,27 +87,6 @@ protected func UpdateIcon() -> Void {
  * The map fades unselected mappins; ours stay at full opacity so a fresh marker
  * reads the same whether or not the player hovers it.
  */
-/**
- * Zoom visibility is a native per-controller state (`inZoomLevel`), and the
- * bind-time hook never re-runs after the player zooms: re-apply it from `Update`.
- */
-@wrapMethod(BaseWorldMapMappinController)
-public func Update() -> Void {
-  wrappedMethod();
-  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
-  if !IsDefined(data) {
-    return;
-  };
-  let system = MarkersSystem.Get();
-  let visible: Bool = true;
-  if IsDefined(system) && system.HasZoomRange(data) {
-    visible = system.IsZoomVisible(data);
-  };
-  this.inZoomLevel = visible;
-  this.isVisibleInFilterAndZoom = visible;
-  data.Refresh();
-}
-
 @wrapMethod(BaseWorldMapMappinController)
 private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out interactive: Bool) -> Void {
   wrappedMethod(opacity, interactive);
@@ -115,12 +94,9 @@ private final func GetDesiredOpacityAndInteractivity(out opacity: Float, out int
   if !IsDefined(data) {
     return;
   };
-  // Zoom first: a marker outside its range must stay hidden; inside it, the map
-  // dims unselected mappins, and ours read at full strength instead.
-  this.ApplyMarkersZoom(opacity, interactive);
-  if opacity > 0.0 {
-    opacity = 1.0;
-  };
+  // Zoom bands are resolved by the engine through the mappin type, so this hook
+  // only beats the map's dimming of unselected mappins.
+  opacity = 1.0;
 }
 
 @wrapMethod(WorldMapMenuGameController)
@@ -148,26 +124,6 @@ protected func ApplyMarkersZoom(out opacity: Float, out interactive: Bool) -> Vo
   interactive = visible;
 }
 
-/**
- * Zoom visibility is a native per-controller state (`inZoomLevel`), and the
- * bind-time hook never re-runs after the player zooms: re-apply it from `Update`.
- */
-@wrapMethod(BaseWorldMapMappinController)
-public func Update() -> Void {
-  wrappedMethod();
-  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
-  if !IsDefined(data) {
-    return;
-  };
-  let system = MarkersSystem.Get();
-  let visible: Bool = true;
-  if IsDefined(system) && system.HasZoomRange(data) {
-    visible = system.IsZoomVisible(data);
-  };
-  this.inZoomLevel = visible;
-  this.isVisibleInFilterAndZoom = visible;
-  data.Refresh();
-}
 
 
 
