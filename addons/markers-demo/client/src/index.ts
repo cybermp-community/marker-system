@@ -42,6 +42,8 @@ const PARTS = [
   'QuestSuccessPopup',
   'QuestionMark',
   'FastTravel',
+  // Phantom Liberty only: users without the DLC see this one empty.
+  'Dogtown',
 ];
 
 const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [

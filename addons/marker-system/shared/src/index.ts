@@ -113,7 +113,8 @@ export type MappinPart =
   | 'QuestSuccess'
   | 'QuestSuccessPopup'
   | 'QuestionMark'
-  | 'FastTravel';
+  | 'FastTravel'
+  | 'Dogtown';
 
 /** TweakDB mappin icons the game ships; any other `MappinIcons.*` also works. */
 export type MappinIcon =
