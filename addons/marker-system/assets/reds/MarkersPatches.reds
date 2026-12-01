@@ -23,16 +23,16 @@ protected func ApplyMarkersView(data: ref<MarkersMappinData>) -> Void {
   icon.SetScale(new Vector2(data.scale, data.scale));
 }
 
+/** Tint and scale, applied from the sampled timeline values. */
 @addMethod(BaseMappinBaseController)
-protected func ApplyMarkersTint(data: ref<MarkersMappinData>) -> Void {
+protected func ApplyMarkersValues(color: Uint32, scale: Float) -> Void {
   let icon = inkWidgetRef.Get(this.iconWidget);
   if !IsDefined(icon) {
     return;
   };
-  data.Bind(this);
   icon.UnbindProperty(n"tintColor");
-  icon.SetTintColor(new HDRColor(MarkersColor.Red(data.color), MarkersColor.Green(data.color), MarkersColor.Blue(data.color), 1.0));
-  icon.SetScale(new Vector2(data.scale, data.scale));
+  icon.SetTintColor(new HDRColor(MarkersColor.Red(color), MarkersColor.Green(color), MarkersColor.Blue(color), 1.0));
+  icon.SetScale(new Vector2(scale, scale));
 }
 
 
@@ -102,7 +102,7 @@ public final func SelectMappin() -> Void {
       this.m_selectAnim.Stop();
       this.m_selectAnim = null;
     };
-    this.ApplyMarkersTint(data);
+    data.Refresh();
   };
 }
 
@@ -115,7 +115,7 @@ public final func UnselectMappin() -> Void {
       this.m_selectAnim.Stop();
       this.m_selectAnim = null;
     };
-    this.ApplyMarkersTint(data);
+    data.Refresh();
   };
 }
 
@@ -168,7 +168,7 @@ protected cb func OnUpdate() -> Bool {
   if IsDefined(data) {
     // The mod's own line: the vanilla scanning diamond sits on top of the icon.
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
-    this.ApplyMarkersTint(data);
+    data.Refresh();
   };
   return result;
 }
@@ -196,7 +196,7 @@ protected cb func OnUpdate() -> Bool {
     // selector diamond and a portal icon on top of the mappin icon.
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
     inkWidgetRef.SetVisible(this.m_selector, false);
-    this.ApplyMarkersTint(data);
+    data.Refresh();
   };
   return result;
 }

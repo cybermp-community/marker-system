@@ -97,7 +97,11 @@ public class MarkersMappinData extends GameplayRoleMappinData {
         if !IsDefined(mappin) || (mappin.GetScriptData() as MarkersMappinData) != this {
           ArrayErase(this.views, index);
         } else {
-          view.ApplyMarkersView(this);
+          let color: Uint32;
+          let scale: Float;
+          let rotation: Float;
+          this.Sample(color, scale, rotation);
+          view.ApplyMarkersValues(color, scale);
         };
       };
       index = index - 1;
