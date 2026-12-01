@@ -1,5 +1,7 @@
+import type { Easing, MappinPart, MarkerSystem } from '../../../markers/shared/src/index';
+
 /**
- * Demo for the markers addon. Every call goes through `mp.game.MarkerSystem`:
+ * Demo for the marker-system addon. Every call goes through `mp.game.MarkerSystem`:
  * the addon itself is REDscript only, and its animation runs in the game.
  *
  * It registers one marker per atlas texture part on a 6-wide grid 50 m apart,
@@ -13,7 +15,7 @@ const SURFACE_MASK = 7;
 const ENABLE_SPAWN = true;
 
 /** Texture parts of the vanilla `mappin_icons.inkatlas`. */
-const PARTS = [
+const PARTS: MappinPart[] = [
   'apartment',
   'dynamic_event',
   'wait',
@@ -60,14 +62,14 @@ interface DemoKey {
   color: string;
   scale: number;
   rotation?: number;
-  easing?: number;
+  easing?: Easing;
 }
 
 interface DemoMarker {
   id: string;
   title: string;
   description?: string;
-  icon: string;
+  icon: MappinPart;
   x: number;
   y: number;
   z: number;
@@ -205,7 +207,7 @@ const markers: DemoMarker[] = [
   ...partMarkers,
   ...animationMarkers,
   ...probeMarkers,
-  ...POINT_COORDS.map((point, index) => ({
+  ...POINT_COORDS.map<DemoMarker>((point, index) => ({
     id: point.id,
     title: `Point ${index + 1}`,
     description: index === 0 ? 'First capture point' : undefined,
@@ -221,43 +223,57 @@ const markers: DemoMarker[] = [
   })),
 ];
 
-function register(bridge: NonNullable<typeof mp.game.MarkerSystem>, marker: DemoMarker): void {
-  bridge.Begin(
-    marker.id,
-    marker.title,
-    marker.description ?? '',
-    marker.icon,
-    marker.x,
-    marker.y,
-    marker.z,
-    marker.color,
-  );
-  bridge.Style(
-    marker.id,
-    1,
-    0,
-    marker.distance ?? 0,
-    marker.zoom?.min ?? -1,
-    marker.zoom?.max ?? -1,
-    SURFACE_MASK,
-    marker.durationMs,
-  );
-  bridge.Flags(marker.id, marker.loop ?? true, marker.throughWalls ?? true);
-  for (const key of marker.keys) {
-    bridge.Key(marker.id, key.at, key.color, key.scale, key.rotation ?? 0, key.easing ?? 0);
+function register(bridge: MarkerSystem, marker: DemoMarker): void {
+  const { id, title, description, icon, x, y, z, color } = marker;
+  const rejected = (stage: string) => console.warn(`[markers-demo] ${id}: ${stage} rejected`);
+  console.log(`[markers-demo] ${id}: registering at ${x.toFixed(1)},${y.toFixed(1)}`);
+  if (!bridge.Begin(id, title, description ?? '', icon, x, y, z, color)) {
+    rejected('Begin');
+    return;
   }
-  const ok = bridge.Commit(marker.id);
-  console.log(
-    `[markers-demo] ${marker.id}: ${ok ? 'registered' : 'rejected'} at ${marker.x.toFixed(1)},${marker.y.toFixed(1)}`,
-  );
+  if (
+    !bridge.Style(
+      id,
+      1,
+      0,
+      marker.distance ?? 0,
+      marker.zoom?.min ?? -1,
+      marker.zoom?.max ?? -1,
+      SURFACE_MASK,
+      marker.durationMs,
+    )
+  ) {
+    rejected('Style');
+    return;
+  }
+  if (!bridge.Flags(id, marker.loop ?? true, marker.throughWalls ?? true)) {
+    rejected('Flags');
+    return;
+  }
+  for (const key of marker.keys) {
+    if (!bridge.Key(id, key.at, key.color, key.scale, key.rotation ?? 0, key.easing ?? 0)) {
+      rejected(`Key at ${key.at}`);
+      return;
+    }
+  }
+  if (!bridge.Commit(id)) {
+    rejected('Commit');
+    return;
+  }
+  console.log(`[markers-demo] ${id}: registered`);
 }
 
 /**
  * Registers the markers 400 ms apart, each logged before it goes in, so a crash
  * names the marker instead of the whole batch. The teleport runs last.
  */
-function spawn(bridge: NonNullable<typeof mp.game.MarkerSystem>): void {
-  console.log(`[markers-demo] version ${bridge.GetVersion()}, ${bridge.Probe()}`);
+function spawn(bridge: MarkerSystem): void {
+  const version = bridge.GetVersion();
+  console.log(`[markers-demo] version ${version}, ${bridge.Probe()}`);
+  if (version !== 5) {
+    console.warn('[markers-demo] expected MarkerSystem v5; skipping demo');
+    return;
+  }
   for (const [index, marker] of markers.entries()) {
     setTimeout(() => {
       try {
@@ -268,7 +284,13 @@ function spawn(bridge: NonNullable<typeof mp.game.MarkerSystem>): void {
     }, 400 * index);
   }
   setTimeout(
-    () => console.log('[markers-demo] state:', bridge.Probe()),
+    () => {
+      try {
+        console.log('[markers-demo] state:', bridge.Probe());
+      } catch (error) {
+        console.warn('[markers-demo] final probe failed:', String(error));
+      }
+    },
     400 * markers.length + 1000,
   );
 
@@ -293,7 +315,7 @@ function spawn(bridge: NonNullable<typeof mp.game.MarkerSystem>): void {
  * attach to `mp.game` only once the world is loaded, so the demo polls for the
  * player and the bridge instead of trusting a hook.
  */
-function waitForGame(then: (bridge: NonNullable<typeof mp.game.MarkerSystem>) => void): void {
+function waitForGame(then: (bridge: MarkerSystem) => void): void {
   const hooks = Object.keys(mp.game).filter((name) => name.startsWith('on'));
   console.log('[markers-demo] game hooks:', hooks.join(',') || '(none)');
 
@@ -314,7 +336,9 @@ function waitForGame(then: (bridge: NonNullable<typeof mp.game.MarkerSystem>) =>
       return;
     }
     if (!player || !bridge) {
-      if (attempts === 60) console.log('[markers-demo] still waiting for player/bridge');
+      if (attempts === 60) {
+        console.warn(`[markers-demo] still waiting for ${!player ? 'player' : 'MarkerSystem'}`);
+      }
       return;
     }
     clearInterval(poll);
