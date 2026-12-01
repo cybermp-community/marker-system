@@ -1,6 +1,13 @@
 export { lerpColor, packColor, parseColor, unpackColor } from './color.ts';
 export { easingValue } from './easing.ts';
-export { DEFAULT_MAPPIN_ICON, MAPPIN_ICONS, type MappinIcon } from './icons.ts';
+export {
+  DEFAULT_MAPPIN_ICON,
+  DEFAULT_MAPPIN_PART,
+  MAPPIN_ICONS,
+  MAPPIN_PARTS,
+  type MappinIcon,
+  type MappinPart,
+} from './icons.ts';
 export type { MarkersBridge } from './reds.ts';
 export {
   ALL_SURFACES,

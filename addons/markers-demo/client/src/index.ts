@@ -2,8 +2,8 @@
  * Test driver for the markers addon. Every call goes through
  * `mp.game.MarkersBridge`, which is the public contract.
  *
- * It registers one marker per TweakDB mappin icon the game ships, on a 6-wide
- * grid 25 m apart, plus the five Heywood capture points.
+ * It registers one marker per atlas texture part on a 6-wide grid 25 m apart,
+ * plus an animation row and the five Heywood capture points.
  */
 const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
 const GRID_STEP = 25;
@@ -47,39 +47,27 @@ interface DemoMarker {
   textureId?: string;
 }
 
+import { MAPPIN_PARTS } from 'gangwar-markers-shared';
+
 /**
- * Four icons, four markers each: the same icon repeats inside a group, so it
- * can be compared across the world map, the minimap and 3D.
+ * One marker per atlas part, on a 6-wide grid 25 m apart: every icon the game
+ * can draw on the world map, the minimap and 3D.
  */
-const ICON_GROUPS = [
-  'MappinIcons.QuestMappin',
-  'MappinIcons.FastTravelMappin',
-  'MappinIcons.DropPointMappin',
-  'MappinIcons.NPCMappin',
-] as const;
+const GRID_COLUMNS = 6;
 
-const GROUP_COLORS = [0xffff0000, 0xff00ff00, 0xff0000ff, 0xffffff00];
-
-/** Atlas part for the map and the minimap; `textureId` covers 3D. */
-const GROUP_ATLAS = ['apartment', 'dynamic_event', 'outpost', 'wait'];
-const PER_GROUP = 4;
-
-const iconMarkers: DemoMarker[] = ICON_GROUPS.flatMap((textureId, group) =>
-  Array.from({ length: PER_GROUP }, (_, member) => ({
-    id: `g${group + 1}-${member + 1}`,
-    title: `${String.fromCharCode(65 + group)}${member + 1}`,
-    description: `${textureId} / atlas ${GROUP_ATLAS[group]}`,
-    icon: GROUP_ATLAS[group] ?? 'apartment',
-    x: ANCHOR.x + GRID_STEP * group,
-    y: ANCHOR.y - GRID_STEP * member,
-    z: ANCHOR.z,
-    color: GROUP_COLORS[group] ?? 0xffffffff,
-    keys: [],
-    durationMs: 0,
-    throughWalls: true,
-    textureId,
-  })),
-);
+const iconMarkers: DemoMarker[] = MAPPIN_PARTS.map((part, index) => ({
+  id: `part-${part}`,
+  title: part,
+  description: `mappin_icons part: ${part}`,
+  icon: part,
+  x: ANCHOR.x + GRID_STEP * (index % GRID_COLUMNS),
+  y: ANCHOR.y - GRID_STEP * Math.floor(index / GRID_COLUMNS),
+  z: ANCHOR.z,
+  color: POINT_COLORS[index % POINT_COLORS.length] ?? 0xffffffff,
+  keys: [],
+  durationMs: 0,
+  throughWalls: true,
+}));
 
 /** Animation checks, one row behind the grid. */
 const animationMarkers: DemoMarker[] = [

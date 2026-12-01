@@ -1,5 +1,5 @@
 import { parseColor } from './color.ts';
-import { DEFAULT_MAPPIN_ICON } from './icons.ts';
+import { DEFAULT_MAPPIN_ICON, DEFAULT_MAPPIN_PART } from './icons.ts';
 
 /** Integer easing ids passed to REDscript; the order is part of the contract. */
 export type Easing = 0 | 1 | 2 | 3 | 4 | 5;
@@ -75,7 +75,7 @@ export interface NormalizedMarker {
 export const DEFAULT_COLOR = 0xffffffff;
 export const DEFAULT_SCALE = 1;
 export const DEFAULT_DISTANCE = 100;
-export const FALLBACK_ICON = 'apartment';
+export const FALLBACK_ICON = DEFAULT_MAPPIN_PART;
 export const UNBOUNDED_ZOOM = -1;
 export const SURFACE_WORLD = 1;
 export const SURFACE_MAP = 2;
