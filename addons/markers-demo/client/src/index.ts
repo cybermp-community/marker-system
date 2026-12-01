@@ -46,6 +46,7 @@ interface DemoMarker {
   keys: DemoKey[];
   durationMs: number;
   loop?: boolean;
+  throughWalls?: boolean;
 }
 
 const markers: DemoMarker[] = [
@@ -147,7 +148,7 @@ function register(bridge: NonNullable<typeof mp.game.MarkersBridge>, marker: Dem
     SURFACE_MASK,
     marker.durationMs,
   );
-  bridge.Flags(marker.id, marker.loop ?? true, marker.keys.length);
+  bridge.Flags(marker.id, marker.loop ?? true, marker.keys.length, marker.throughWalls ?? true);
   const ok = bridge.Commit(marker.id);
   for (const [keyIndex, key] of marker.keys.entries()) {
     bridge.SetKey(

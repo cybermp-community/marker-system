@@ -38,8 +38,8 @@ export interface MarkersBridge {
     durationMs: number,
   ): boolean;
 
-  /** Sets the loop flag and clears the timeline so `SetKey` can fill it. */
-  Flags(id: string, loop: boolean, keyCount: number): boolean;
+  /** Loop flag, through-walls drawing, and a reset of the timeline for `SetKey`. */
+  Flags(id: string, loop: boolean, keyCount: number, throughWalls: boolean): boolean;
 
   /** Registers the mappin, or moves/re-registers it if the surfaces changed. */
   Commit(id: string): boolean;

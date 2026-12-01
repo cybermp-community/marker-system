@@ -48,8 +48,8 @@ export interface MarkersBridge {
     durationMs: number,
   ): boolean;
 
-  /** Loop flag; also clears the timeline so `SetKey` can fill it. */
-  Flags(id: string, loop: boolean, keyCount: number): boolean;
+  /** Loop flag, through-walls drawing; also clears the timeline for `SetKey`. */
+  Flags(id: string, loop: boolean, keyCount: number, throughWalls: boolean): boolean;
 
   /** Registers the mappin, or moves/re-registers it when the surfaces changed. */
   Commit(id: string): boolean;
@@ -101,6 +101,8 @@ export interface MarkerSpec {
   scale?: number;
   rotation?: number;
   distance?: number;
+  /** Draw the marker through walls and props. Defaults to false. */
+  throughWalls?: boolean;
   zoom?: { min?: number; max?: number };
   surfaces?: { world?: boolean; map?: boolean; minimap?: boolean };
   timeline?: Timeline;

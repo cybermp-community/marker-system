@@ -28,7 +28,7 @@ export interface MarkersBridgeDemo {
     surfaceMask: number,
     durationMs: number,
   ): boolean;
-  Flags(id: string, loop: boolean, keyCount: number): boolean;
+  Flags(id: string, loop: boolean, keyCount: number, throughWalls: boolean): boolean;
   Commit(id: string): boolean;
   SetKey(
     id: string,

@@ -86,12 +86,13 @@ public class MarkersSystem extends ScriptableSystem {
     return true;
   }
 
-  public func SetMarkerFlags(id: String, loop: Bool, keyCount: Int32) -> Bool {
+  public func SetMarkerFlags(id: String, loop: Bool, keyCount: Int32, throughWalls: Bool) -> Bool {
     let record: ref<MarkersRecord> = this.FindRecord(id);
     if !IsDefined(record) {
       return false;
     };
     record.data.loop = loop;
+    record.data.m_visibleThroughWalls = throughWalls;
     ArrayClear(record.data.keys);
     record.data.startedAt = MarkersSystem.NowSeconds();
     return true;
@@ -306,7 +307,7 @@ public class MarkersSystem extends ScriptableSystem {
     info.mappinType = MarkersSystem.MappinTypeFor(data.surfaceMask);
     info.variant = gamedataMappinVariant.CPO_PingGoHereVariant;
     info.active = data.visible;
-    info.visibleThroughWalls = false;
+    info.visibleThroughWalls = data.m_visibleThroughWalls;
     info.debugCaption = id;
     info.scriptData = data;
     return this.m_mappinSystem.RegisterMappin(info, position);

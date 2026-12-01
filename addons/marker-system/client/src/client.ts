@@ -26,7 +26,7 @@ export interface MarkersBridgePort {
     surfaceMask: number,
     durationMs: number,
   ): boolean;
-  Flags(id: string, loop: boolean, keyCount: number): boolean;
+  Flags(id: string, loop: boolean, keyCount: number, throughWalls: boolean): boolean;
   Commit(id: string): boolean;
   SetKey(
     id: string,
@@ -88,7 +88,7 @@ export function createMarkers(
       norm.surfaceMask,
       norm.durationMs,
     );
-    port.Flags(norm.id, norm.loop, norm.keys.length);
+    port.Flags(norm.id, norm.loop, norm.keys.length, norm.throughWalls);
     port.Commit(norm.id);
     for (const [index, key] of norm.keys.entries()) {
       port.SetKey(norm.id, index, key.at, key.color, key.scale, key.rotation, key.easing);
@@ -149,6 +149,7 @@ function sameState(a: NormalizedMarker, b: NormalizedMarker): boolean {
     a.scale === b.scale &&
     a.rotation === b.rotation &&
     a.distance === b.distance &&
+    a.throughWalls === b.throughWalls &&
     a.zoomMin === b.zoomMin &&
     a.zoomMax === b.zoomMax &&
     a.surfaceMask === b.surfaceMask &&

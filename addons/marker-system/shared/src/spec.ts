@@ -30,6 +30,8 @@ export interface MarkerSpec {
   scale?: number;
   rotation?: number;
   distance?: number;
+  /** Draw the marker through walls and props. Defaults to false. */
+  throughWalls?: boolean;
   zoom?: { min?: number; max?: number };
   surfaces?: { world?: boolean; map?: boolean; minimap?: boolean };
   timeline?: Timeline;
@@ -55,6 +57,7 @@ export interface NormalizedMarker {
   scale: number;
   rotation: number;
   distance: number;
+  throughWalls: boolean;
   zoomMin: number;
   zoomMax: number;
   surfaceMask: number;
@@ -188,6 +191,7 @@ export function normalizeSpec(spec: MarkerSpec): NormalizedMarker {
     scale,
     rotation,
     distance,
+    throughWalls: spec.throughWalls ?? false,
     zoomMin,
     zoomMax,
     surfaceMask: surfaceMaskOf(spec.surfaces),

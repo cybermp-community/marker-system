@@ -11,6 +11,7 @@ test('normalizeSpec fills the documented defaults', () => {
   assert.equal(n.scale, 1);
   assert.equal(n.rotation, 0);
   assert.equal(n.distance, 100);
+  assert.equal(n.throughWalls, false);
   assert.equal(n.zoomMin, -1);
   assert.equal(n.zoomMax, -1);
   assert.deepEqual(n.keys, []);

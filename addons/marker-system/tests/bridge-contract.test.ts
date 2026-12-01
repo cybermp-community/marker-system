@@ -39,7 +39,7 @@ function declaredNames(source: string, method: string, where: string): string[] 
 const expected: Record<string, string[]> = {
   Begin: ['id', 'title', 'description', 'icon', 'x', 'y', 'z', 'color'],
   Style: ['id', 'scale', 'rotation', 'distance', 'zoomMin', 'zoomMax', 'surfaceMask', 'durationMs'],
-  Flags: ['id', 'loop', 'keyCount'],
+  Flags: ['id', 'loop', 'keyCount', 'throughWalls'],
   Commit: ['id'],
   SetKey: ['id', 'index', 'at', 'color', 'scale', 'rotation', 'easing'],
   Remove: ['id'],
