@@ -123,7 +123,19 @@ protected cb func OnUpdate() -> Bool {
   let result: Bool = wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
+    // The mod's own line: the vanilla scanning diamond sits on top of the icon.
+    inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
     this.ApplyMarkersView(data);
   };
   return result;
+}
+
+/** Generic minimap mappins (the vanilla diamond) run through the base controller. */
+@wrapMethod(BaseMinimapMappinController)
+protected func Update() -> Void {
+  wrappedMethod();
+  let data = MarkersPatchesUtil.DataFor(this.GetMappin());
+  if IsDefined(data) {
+    this.ApplyMarkersView(data);
+  };
 }
