@@ -47,6 +47,11 @@ export interface MarkersBridge {
     zoomMax: number,
     /** `world = 1`, `map = 2`, `minimap = 4`. */
     surfaceMask: number,
+    /**
+     * Timeline length. `zoomMin`/`zoomMax` are the map's own zoom levels:
+     * `0` is the closest view and the number grows as the map is zoomed out
+     * (`GetTotalZoomLevels()` minus one is the furthest). `-1` means no bound.
+     */
     durationMs: number,
   ): boolean;
 
