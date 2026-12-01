@@ -93,7 +93,7 @@ it replaces the part, it does not combine with it.
 - `distance` caps the marker's 3D visibility: past that many metres the addon hides
   the icon itself, so it works on any mappin type. `0` means unlimited; the default
   is 100. The world map and the minimap always draw it.
-- Zoom is resolved by the engine per mappin *type*, so the addon ships two bands
+- Zoom is resolved by the engine per mappin _type_, so the addon ships two bands
   instead of arbitrary ranges: a marker with `zoomMin`/`zoomMax` at `-1` joins the
   band that is listed in every world-map zoom tier, and a marker with any
   non-negative bound joins the band registered only in the closer tiers
