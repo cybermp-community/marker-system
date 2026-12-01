@@ -180,7 +180,10 @@ protected cb func OnUpdate() -> Bool {
   let result: Bool = wrappedMethod();
   let data = MarkersPatchesUtil.DataFor(this.GetMappin());
   if IsDefined(data) {
+    // The mod hid the scanning diamond; the quest controller also draws a
+    // selector diamond and a portal icon on top of the mappin icon.
     inkWidgetRef.SetVisible(this.m_scanningDiamond, false);
+    inkWidgetRef.SetVisible(this.m_selector, false);
     this.ApplyMarkersView(data);
   };
   return result;
