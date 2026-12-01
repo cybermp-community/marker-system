@@ -1,12 +1,14 @@
+/** biome-ignore-all format: This directive is preserved in the generated declaration. */
 /**
- * Declarations for the `markers` addon (contract v5).
+ * Declarations for the `marker-system` addon (contract v5).
  *
  * Self-contained on purpose: no imports from `@cybermp/*-types`, so the same
  * file compiles against the official and the community type sets. The addon
- * itself is REDscript only; this file is the published surface.
+ * itself is REDscript only; its npm package exports these types, not JavaScript.
  *
  * ```ts
- * import type { MarkerSystem } from 'markers';
+ * import type { MpClient } from '@cybermp/client-types';
+ * import type { MarkerSystem } from '@cybermp-community/marker-system';
  * declare global {
  *   const mp: MpClient & { game: MpClient['game'] & { MarkerSystem?: MarkerSystem } };
  * }
@@ -14,30 +16,34 @@
  */
 
 export interface MarkerSystem {
-  /** `"markers v5 loaded"` when the REDscript half is compiled in. */
+  /** Diagnostic string starting with `"markers v5 loaded"`. */
   Probe(): string;
   /** Contract version; bump together with the argument lists. */
   GetVersion(): number;
 
   /**
-   * Creates or resets the marker. Sending it again clears keyframes and
-   * restarts the timeline. Every method stays at eight arguments or fewer: the
-   * JS bridge crashes the client on longer argument lists.
+   * Prepares a marker for `Commit`. Repeating `Begin` clears the keyframes and resets the animation clock.
+   * @param icon Texture part of `mappin_icons.inkatlas`; empty falls back to `apartment`.
+   * @param color Hex colour. Invalid input is white; the renderer ignores alpha.
    */
   Begin(
     id: string,
     title: string,
     description: string,
-    /** Texture part of `mappin_icons.inkatlas`; empty falls back to `apartment`. */
     icon: MappinPart | string,
     x: number,
     y: number,
     z: number,
-    /** `#rgb`, `#rrggbb` or `#rrggbbaa`; anything else is white. */
     color: string,
   ): boolean;
 
-  /** Scale, rotation, display distance, world-map zoom range, surfaces, duration. */
+  /**
+   * Rotation is in radians, 3D distance in metres (`0` means unlimited), and
+   * duration in milliseconds (`0` disables the timeline).
+   * Zoom bounds use `WorldMapMenuGameController.GetCurrentZoom()`: the number
+   * decreases as you zoom in. Pass `-1` for either unbounded edge.
+   * @param surfaceMask A change triggers re-registration on `Commit`, but does not restrict visibility.
+   */
   Style(
     id: string,
     scale: number,
@@ -45,42 +51,38 @@ export interface MarkerSystem {
     distance: number,
     zoomMin: number,
     zoomMax: number,
-    /** `world = 1`, `map = 2`, `minimap = 4`. */
     surfaceMask: number,
-    /**
-     * Timeline length. `zoomMin`/`zoomMax` are in the map's own zoom units
-     * (`WorldMapMenuGameController.GetCurrentZoom()`): the value *decreases* as
-     * the map zooms in — measured on the live map, the six levels span roughly
-     * 11200 (widest) to 2500 (closest). `-1` means no bound; zoom affects the
-     * world map only.
-     */
     durationMs: number,
   ): boolean;
 
-  /** Loop flag and through-walls drawing. */
+  /** Set `throughWalls` before registration; changing it does not update the engine flag. */
   Flags(id: string, loop: boolean, throughWalls: boolean): boolean;
 
   /**
    * Keyframe at phase `at` (0..1, clamped). With no keys the marker keeps its
-   * base values; with keys REDscript interpolates every frame on its own.
+   * base values. With a positive duration and keys, REDscript samples the
+   * timeline on its own tick. Add keys in ascending `at` order.
+   * @param color Hex colour. The renderer ignores alpha.
    */
   Key(
     id: string,
     at: number,
-    /** `#rgb`, `#rrggbb` or `#rrggbbaa`. */
     color: string,
     scale: number,
     rotation: number,
     easing: Easing,
   ): boolean;
 
-  /** Registers the mappin, or moves/re-registers it when the surfaces changed. */
+  /** Moves an existing marker unless its mask changed. Registration restarts the timeline. */
   Commit(id: string): boolean;
 
-  /** Any TDBID mappin icon name, e.g. `MappinIcons.QuestMappin`. */
+  /**
+   * Sets TweakDB icon metadata, e.g. `MappinIcons.QuestMappin`. The visible
+   * atlas part is still the `icon` passed to `Begin`.
+   */
   Texture(id: string, name: MappinIcon | string): boolean;
 
-  /** Recolours, rescales or rotates a committed marker right now. */
+  /** Sets the base style (`color` is `0xAARRGGBB`). A positive duration and keys take precedence. */
   Paint(id: string, color: number, scale: number, rotation: number): boolean;
 
   Remove(id: string): void;

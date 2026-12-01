@@ -6,7 +6,8 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "types:emit": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

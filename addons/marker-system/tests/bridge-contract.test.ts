@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +14,13 @@ function stripComments(source: string): string {
 }
 
 const reds = stripComments(readFileSync(resolve(here, '../assets/reds/MarkerSystem.reds'), 'utf8'));
-const publishedTypes = stripComments(readFileSync(resolve(here, '../shared/src/index.ts'), 'utf8'));
+const generated = resolve(here, '../types/generated');
+const shared = resolve(here, '../shared');
+const sharedRequire = createRequire(resolve(shared, 'package.json'));
+
+function compilerPath(): string {
+  return resolve(dirname(sharedRequire.resolve('typescript/package.json')), 'bin/tsc');
+}
 
 function names(params: string): string[] {
   return params
@@ -27,7 +36,7 @@ function redsNames(method: string): string[] {
 }
 
 function declaredNames(source: string, method: string, where: string): string[] {
-  const match = new RegExp(`\\n  ${method}\\(([^)]*)\\)`).exec(source);
+  const match = new RegExp(`^[ \\t]+${method}\\(([^)]*)\\)`, 'm').exec(source);
   assert.ok(match, `MarkerSystem.${method} is missing from ${where}`);
   return names(match[1] ?? '');
 }
@@ -53,17 +62,86 @@ test('the REDscript bridge matches the contract argument lists', () => {
   }
 });
 
-test('the published types are the shared declarations', () => {
-  const types = stripComments(readFileSync(resolve(here, '../types/index.d.ts'), 'utf8'));
-  assert.match(types, /export \* from '\.\.\/shared\/src\/index';/);
+test('the shipped declarations match a fresh emit from the shared realm', (t) => {
+  const out = mkdtempSync(resolve(tmpdir(), 'marker-system-types-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+
+  execFileSync(process.execPath, [compilerPath(), '-p', 'tsconfig.build.json', '--outDir', out], {
+    cwd: shared,
+    stdio: 'pipe',
+  });
+
+  const files = readdirSync(out, { recursive: true }).sort();
+  const hint = 'Regenerate with pnpm --dir addons/markers/shared run types:emit';
+  assert.deepEqual(readdirSync(generated, { recursive: true }).sort(), files, hint);
+  for (const file of files) {
+    if (file.endsWith('.d.ts')) {
+      assert.equal(
+        readFileSync(resolve(generated, file), 'utf8'),
+        readFileSync(resolve(out, file), 'utf8'),
+        hint,
+      );
+    }
+  }
+});
+
+test('a consumer can import MarkerSystem from the packed addon', (t) => {
+  const consumer = mkdtempSync(resolve(tmpdir(), 'marker-system-consumer-'));
+  t.after(() => rmSync(consumer, { recursive: true, force: true }));
+
+  const project = resolve(here, '../../..');
+  const requireFromProject = createRequire(resolve(project, 'package.json'));
+  const builder = dirname(
+    requireFromProject.resolve('@cybermp-community/resource-builder/package.json'),
+  );
+  const scope = resolve(consumer, 'node_modules/@cybermp-community');
+  mkdirSync(scope, { recursive: true });
+  const packageDir = resolve(scope, 'marker-system');
+  execFileSync(
+    process.execPath,
+    [resolve(builder, 'dist/cli.js'), 'pack', 'marker-system', '--out', packageDir],
+    { cwd: project },
+  );
+
+  writeFileSync(resolve(consumer, 'package.json'), '{"type":"module"}\n');
+  writeFileSync(
+    resolve(consumer, 'index.ts'),
+    "import type { MarkerSystem } from '@cybermp-community/marker-system';\n" +
+      'declare const markers: MarkerSystem;\n' +
+      'const version: number = markers.GetVersion();\n',
+  );
+
+  for (const [module, resolution] of [
+    ['NodeNext', 'NodeNext'],
+    ['ESNext', 'Bundler'],
+  ]) {
+    const result = spawnSync(
+      process.execPath,
+      [
+        compilerPath(),
+        '--ignoreConfig',
+        '--noEmit',
+        '--strict',
+        '--module',
+        module,
+        '--moduleResolution',
+        resolution,
+        'index.ts',
+      ],
+      { cwd: consumer, encoding: 'utf8' },
+    );
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, `${resolution}: ${result.stdout}${result.stderr}`);
+  }
 });
 
 test('the published types pin the same order', () => {
+  const publishedTypes = stripComments(readFileSync(resolve(generated, 'index.d.ts'), 'utf8'));
   for (const [method, order] of Object.entries(expected)) {
     assert.deepEqual(
-      declaredNames(publishedTypes, method, 'types/index.d.ts'),
+      declaredNames(publishedTypes, method, 'types/generated/index.d.ts'),
       order,
-      `shared/src/index.ts ${method}`,
+      `types/generated/index.d.ts ${method}`,
     );
   }
 });

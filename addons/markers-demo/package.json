@@ -7,7 +7,7 @@
   "cybermp": {
     "resource": "markers-demo",
     "requires": [
-      "markers"
+      "marker-system"
     ],
     "build": {
       "client": {

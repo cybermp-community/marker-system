@@ -1,5 +1,4 @@
 /**
- * Published surface of the `markers` addon. The declarations live in the shared
- * realm package; this file is what a consumer installs.
+ * Public types for the `marker-system` addon, emitted from the shared realm.
  */
-export * from '../shared/src/index';
+export type * from './generated/index.js';
