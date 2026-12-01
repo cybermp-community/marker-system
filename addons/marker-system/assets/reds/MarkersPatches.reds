@@ -105,7 +105,6 @@ public func Update() -> Void {
   };
   this.inZoomLevel = visible;
   this.isVisibleInFilterAndZoom = visible;
-  this.PlayFadeAnimation(visible ? 1.0 : 0.0);
   data.Refresh();
 }
 
@@ -167,7 +166,6 @@ public func Update() -> Void {
   };
   this.inZoomLevel = visible;
   this.isVisibleInFilterAndZoom = visible;
-  this.PlayFadeAnimation(visible ? 1.0 : 0.0);
   data.Refresh();
 }
 
