@@ -29,14 +29,23 @@ Mappins.MarkersMappinDefinition:
 WorldMappinUIProfile.Markers:
   $base: WorldMappinUIProfile.Quest
 
-WorldMap.ZoomLevelImportant.mappinFilterGroups:
+# The world map draws a mappin only when its filter group is listed for the
+# current zoom level, and the game has six of them. A level that omits the group
+# hides every marker of this addon at that zoom, so all six records stay listed.
+WorldMap.ZoomLevelDistricts.mappinFilterGroups: # zoom 11000
   - !append-once WorldMap.MarkersFilterGroup
 
-WorldMap.ZoomLevelAllMappins.mappinFilterGroups:
+WorldMap.ZoomLevelSubDistricts.mappinFilterGroups: # zoom 7000
   - !append-once WorldMap.MarkersFilterGroup
 
-WorldMap.ZoomLevelExtraMappins.mappinFilterGroups:
+WorldMap.ZoomLevelImportant.mappinFilterGroups: # zoom 4500
   - !append-once WorldMap.MarkersFilterGroup
 
-WorldMap.ZoomLevelSubDistricts.mappinFilterGroups:
+WorldMap.ZoomLevelVendors.mappinFilterGroups: # zoom 3500
+  - !append-once WorldMap.MarkersFilterGroup
+
+WorldMap.ZoomLevelAllMappins.mappinFilterGroups: # zoom 2500
+  - !append-once WorldMap.MarkersFilterGroup
+
+WorldMap.ZoomLevelExtraMappins.mappinFilterGroups: # zoom 1000
   - !append-once WorldMap.MarkersFilterGroup
