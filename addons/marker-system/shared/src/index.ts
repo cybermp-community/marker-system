@@ -91,8 +91,8 @@ export interface MarkerSystem {
    * Sets the inner visibility radius in metres per surface group: the marker is
    * hidden while the player is closer than that radius. `0` keeps no minimum,
    * so a marker with only a `Distance` limit shows from the centre outwards.
-   * Use it to keep a marker out of the way once the player is inside the area
-   * it marks while still showing it from farther away.
+   * Use it to keep a marker out of the way once the player comes close to it
+   * while still showing it from farther away.
    * @param id ID passed to `Begin`.
    * @param world 3D world inner radius. Values at or below `0` are no minimum.
    * @param map World map and minimap inner radius. Values at or below `0` are no minimum.

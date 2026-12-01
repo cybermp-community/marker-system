@@ -61,8 +61,8 @@ pnpm run build
 pnpm run dev
 ```
 
-`addons/markers-demo` registers one marker per atlas part, an animation row, the
-Heywood capture points and two range probes.
+`addons/markers-demo` registers one marker per atlas part, an animation row, five
+fixed points and two range probes.
 
 ## License
 

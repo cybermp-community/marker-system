@@ -52,7 +52,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
    * True when the marker is inside its own 3D range: at most `distance` metres
    * away (`<= 0` = no limit) and at least `minDistance` metres away (`<= 0` = no
    * minimum). The inner bound keeps a marker out of the way once the player
-   * stands inside the area it marks.
+   * comes close to it.
    */
   public func IsWithinDistance(player: Vector4) -> Bool {
     if this.distance <= 0.0 && this.minDistance <= 0.0 {

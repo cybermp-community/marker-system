@@ -5,8 +5,8 @@ import type { Easing, MappinPart, MarkerSystem } from '../../../marker-system/sh
  * the addon itself is REDscript only, and its animation runs in the game.
  *
  * It registers one marker per atlas texture part on a 6-wide grid 50 m apart,
- * an animation row, the five Heywood capture points, and two probes that show
- * the range limits — plus a row for surface selection.
+ * an animation row, five spots off the grid, and two probes that show the
+ * range limits — plus a row for surface selection.
  */
 const ANCHOR = { x: -2081.944, y: -979.533, z: 8.4 };
 const GRID_STEP = 50;
@@ -50,12 +50,13 @@ const PARTS: MappinPart[] = [
   'Dogtown',
 ];
 
-const POINT_COORDS: { id: string; x: number; y: number; z: number }[] = [
-  { id: 'pt-glen-1', x: -1907.05, y: -986.437, z: 8.6 },
-  { id: 'pt-glen-2', x: -1793.944, y: -1283.508, z: 22.9 },
-  { id: 'pt-glen-3', x: -1503.666, y: -1090.189, z: 9.4 },
-  { id: 'pt-glen-4', x: -1720.856, y: -364.657, z: -10.9 },
-  { id: 'pt-vista', x: -894.576, y: -338.96, z: 16.0 },
+/** Five spots below the grid, to check markers away from the atlas rows. */
+const SPOT_COORDS: { id: string; x: number; y: number; z: number }[] = [
+  { id: 'spot-1', x: ANCHOR.x - 300, y: ANCHOR.y - 300, z: ANCHOR.z },
+  { id: 'spot-2', x: ANCHOR.x - 150, y: ANCHOR.y - 320, z: ANCHOR.z },
+  { id: 'spot-3', x: ANCHOR.x + 150, y: ANCHOR.y - 300, z: ANCHOR.z },
+  { id: 'spot-4', x: ANCHOR.x + 300, y: ANCHOR.y - 340, z: ANCHOR.z },
+  { id: 'spot-5', x: ANCHOR.x, y: ANCHOR.y - 400, z: ANCHOR.z },
 ];
 
 const POINT_COLORS = ['#00ffff', '#ff0000', '#00ff00', '#0000ff', '#ff8000'];
@@ -251,14 +252,14 @@ const markers: DemoMarker[] = [
   ...animationMarkers,
   ...probeMarkers,
   ...surfaceMarkers,
-  ...POINT_COORDS.map<DemoMarker>((point, index) => ({
-    id: point.id,
-    title: `Point ${index + 1}`,
-    description: index === 0 ? 'First capture point' : undefined,
+  ...SPOT_COORDS.map<DemoMarker>((spot, index) => ({
+    id: spot.id,
+    title: `Spot ${index + 1}`,
+    description: index === 0 ? 'A description shows in the tooltip' : undefined,
     icon: 'outpost',
-    x: point.x,
-    y: point.y,
-    z: point.z,
+    x: spot.x,
+    y: spot.y,
+    z: spot.z,
     color: POINT_COLORS[index % POINT_COLORS.length] ?? '#ffffff',
     distance: 0,
     keys: [],
@@ -379,7 +380,7 @@ function waitForGame(then: (bridge: MarkerSystem) => void): void {
     let bridge: typeof mp.game.MarkerSystem;
     try {
       // Read `mp.game` fresh every tick: the runtime can replace the object
-      // after load, and a captured reference then stays empty.
+      // after load, and a stored reference then stays empty.
       player = mp.game.GetPlayer?.();
       bridge = mp.game.MarkerSystem;
     } catch (error) {
