@@ -39,15 +39,15 @@ interface DemoMarker {
 const markers: DemoMarker[] = [
   {
     id: 'zoom-test',
-    title: 'Zoom 2..4',
-    description: 'world map only, zoom range 2..4',
+    title: 'Closest zoom only',
+    description: 'visible only at the closest zoom level (5)',
     icon: 'asterix',
     x: ANCHOR.x,
     y: ANCHOR.y,
     z: ANCHOR.z,
     color: '#00ffff',
     distance: 0,
-    zoom: { min: 2, max: 4 },
+    zoom: { min: 5, max: 5 },
     keys: [],
     durationMs: 0,
     throughWalls: true,
