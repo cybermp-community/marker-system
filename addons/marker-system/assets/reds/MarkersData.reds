@@ -1,3 +1,12 @@
+/** One keyframe of a marker animation: phase 0..1 and the values reached there. */
+public class MarkersKey {
+  public let at: Float;
+  public let color: Uint32;
+  public let scale: Float;
+  public let rotation: Float;
+  public let easing: Int32;
+}
+
 public class MarkersMappinData extends GameplayRoleMappinData {
   public let id: String;
   public let title: String;
@@ -13,6 +22,7 @@ public class MarkersMappinData extends GameplayRoleMappinData {
   public let surfaceMask: Int32;
   public let visible: Bool;
   public let durationMs: Float;
+  public let keys: array<ref<MarkersKey>>;
   public let loop: Bool;
   public let startedAt: Float;
   private let views: array<wref<BaseMappinBaseController>>;
@@ -26,6 +36,51 @@ public class MarkersMappinData extends GameplayRoleMappinData {
       index = index + 1;
     };
     ArrayPush(this.views, view);
+  }
+
+  /**
+   * Values for the current frame: the stored base values, or the keyframe pair
+   * around the current phase, eased. Called once per frame per surface.
+   */
+  public func Sample(out color: Uint32, out scale: Float, out rotation: Float) -> Void {
+    color = this.color;
+    scale = this.scale;
+    rotation = this.rotation;
+    if this.durationMs <= 0.0 || ArraySize(this.keys) == 0 {
+      return;
+    };
+    let elapsed: Float = MarkersSystem.NowSeconds() - this.startedAt;
+    let t: Float = elapsed * 1000.0 / this.durationMs;
+    if this.loop {
+      t = t - Cast<Float>(Cast<Int32>(t));
+    } else {
+      if t < 0.0 { t = 0.0; };
+      if t > 1.0 { t = 1.0; };
+    };
+    let from: ref<MarkersKey> = this.keys[0];
+    let to: ref<MarkersKey> = this.keys[ArraySize(this.keys) - 1];
+    let index: Int32 = 0;
+    while index < ArraySize(this.keys) - 1 {
+      if t >= this.keys[index].at && t <= this.keys[index + 1].at {
+        from = this.keys[index];
+        to = this.keys[index + 1];
+        index = ArraySize(this.keys);
+      };
+      index = index + 1;
+    };
+    this.MarkersKeyValues(from, to, t, color, scale, rotation);
+  }
+
+  private func MarkersKeyValues(from: ref<MarkersKey>, to: ref<MarkersKey>, t: Float, out color: Uint32, out scale: Float, out rotation: Float) -> Void {
+    let span: Float = to.at - from.at;
+    let local: Float = 0.0;
+    if span > 0.0 {
+      local = (t - from.at) / span;
+    };
+    let eased: Float = MarkersSystem.Ease(from.easing, local);
+    color = MarkersColor.Lerp(from.color, to.color, eased);
+    scale = from.scale + (to.scale - from.scale) * eased;
+    rotation = from.rotation + (to.rotation - from.rotation) * eased;
   }
 
   /** Re-applies the marker's look to every controller currently showing it. */
@@ -61,6 +116,14 @@ public class MarkersRecord {
 }
 
 public abstract class MarkersColor {
+  public static func Lerp(from: Uint32, to: Uint32, t: Float) -> Uint32 {
+    let red: Float = MarkersColor.Red(from) + (MarkersColor.Red(to) - MarkersColor.Red(from)) * t;
+    let green: Float = MarkersColor.Green(from) + (MarkersColor.Green(to) - MarkersColor.Green(from)) * t;
+    let blue: Float = MarkersColor.Blue(from) + (MarkersColor.Blue(to) - MarkersColor.Blue(from)) * t;
+    let packed: Uint32 = 4278190080u + Cast<Uint32>(red * 255.0) * 65536u + Cast<Uint32>(green * 255.0) * 256u + Cast<Uint32>(blue * 255.0);
+    return packed;
+  }
+
   public static func Red(color: Uint32) -> Float {
     return Cast<Float>((color / 65536u) % 256u) / 255.0;
   }

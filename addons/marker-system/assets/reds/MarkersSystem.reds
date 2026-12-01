@@ -188,6 +188,54 @@ public class MarkersSystem extends ScriptableSystem {
     return true;
   }
 
+  /** Easing curves: 0 linear, 1 in, 2 out, 3 in-out, 4 sine, 5 step. */
+  public static func Ease(easing: Int32, t: Float) -> Float {
+    if easing == 1 {
+      return t * t;
+    };
+    if easing == 2 {
+      return 1.0 - (1.0 - t) * (1.0 - t);
+    };
+    if easing == 3 {
+      if t < 0.5 {
+        return 2.0 * t * t;
+      };
+      return 1.0 - 2.0 * (1.0 - t) * (1.0 - t);
+    };
+    if easing == 4 {
+      return 0.5 - 0.5 * CosF(3.14159265 * t);
+    };
+    if easing == 5 {
+      if t < 1.0 {
+        return 0.0;
+      };
+      return 1.0;
+    };
+    return t;
+  }
+
+  /** Appends a keyframe; `at` is clamped to 0..1 so the span can never be negative. */
+  public func AddKey(id: String, at: Float, color: Uint32, scale: Float, rotation: Float, easing: Int32) -> Bool {
+    let record: ref<MarkersRecord> = this.FindRecord(id);
+    if !IsDefined(record) {
+      return false;
+    };
+    let key: ref<MarkersKey> = new MarkersKey();
+    key.at = at;
+    if key.at < 0.0 {
+      key.at = 0.0;
+    };
+    if key.at > 1.0 {
+      key.at = 1.0;
+    };
+    key.color = color;
+    key.scale = scale;
+    key.rotation = rotation;
+    key.easing = easing;
+    ArrayPush(record.data.keys, key);
+    return true;
+  }
+
   public func SetZoomLevel(level: Int32) -> Void {
     this.zoomLevel = level;
     this.hasZoom = true;
